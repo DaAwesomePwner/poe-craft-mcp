@@ -64,9 +64,18 @@ Big crafts with small margins are where people lose money. The numbers show why:
   **small, risky gain**, with the bad-run cost beside it.
 
 **Probability of making money over N crafts** (useful when the user asks "how sure is it?"):
-each craft's profit is (V_hit − cost) with chance p and (S − cost) otherwise. Simulate N runs in
-code (a few lines of Python with `random`) and report P(total profit < 0) and the 10th
-percentile outcome, rather than only the mean.
+simulate in code (a few lines of Python with `random`), keeping the two random parts separate:
+
+1. **Cost:** for each repeated step, draw its attempt count from a geometric distribution with
+   that step's chance p, and multiply by its cost per attempt; add the base and one-off steps.
+   A step's p decides how many attempts you pay for, not whether the finished item sells.
+2. **Value:** draw the finished item's outcome from the recipe's own `outcomes` probabilities
+   (sale prices for sale outcomes, salvage or a fixed value for failures).
+
+Profit per craft = value − cost. Sum N crafts, repeat many times, and report P(total profit < 0)
+and the 10th-percentile total, rather than only the mean. Example: the Convoking wand recipe's
+fossil step has p ≈ 0.08 per attempt, but its sale outcome has probability 1, so its risk is all
+in the attempt count, not in the sale.
 
 ## Liquidity: will it sell?
 

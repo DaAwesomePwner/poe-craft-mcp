@@ -39,12 +39,19 @@ verified. Popularity notes are from poe.ninja builds, 2026-11-28 (week 2 of Cove
 ### Utility flasks: alt/aug for a prefix + suffix pair *(recipes)*
 - **Why it sells:** 97% of builds use magic flasks; specific pairs (Experimenter's + Cheetah on
   Quicksilver, Flagellant's + Armadillo on Granite) are staples all league.
-- **Method:** Alteration spam on an ilvl 84–85 base (some top mods need 84 or 85), Augment when
-  the open side can still roll the target, quality to 20%. See [odds.md](../odds.md) for the
-  ilvl trade-off.
+- **Method the recipes price** (use this when explaining a ranked flask craft): Transmute, then
+  Alteration until the **suffix** appears (of the Cheetah on an **ilvl 85** Quicksilver, about 72
+  Alterations; of the Armadillo on an **ilvl 84** Granite, about 95), stop, Augment once if the
+  flask has no prefix, and sell it with whatever prefix it got. The rare case where the prefix is
+  the target one (Experimenter's / Flagellant's) sells as the pair; every other prefix sells as a
+  suffix-only flask with its own search. Keep the base at exactly the recipe's item level: ilvl 85
+  adds of the Cheetah to the Granite pool and changes its odds. See [odds.md](../odds.md).
+- **Not modelled:** spamming until **both** mods are on the flask. That route costs far more
+  (≈0.03% per Alteration for the Granite pair, about 3,100 Alterations); it is a separate
+  candidate, not what `rank_crafts` priced.
 - **Price:** recipes `quicksilver-experimenters-cheetah`, `granite-flagellants-armadillo`.
-- **Risk:** thin margins, many sellers; the both-mods chance is low (≈0.03% per Alteration for the
-  Granite pair), so materials add up.
+- **Risk:** thin margins and many sellers; most hits sell as suffix-only flasks, so check that
+  search's listings, not only the pair's.
 
 ### Essence spam on a good base *(candidate)*
 - **Why it sells:** an essence guarantees one high-tier mod; life/resistance gloves, boots and
