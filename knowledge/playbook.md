@@ -130,8 +130,9 @@ End with the warnings: unverified, thin market, falling prices, and what was not
   count. It is a planning figure, not an exact percentile: for multi-step crafts the chance of
   spending more than C90 can be above or below 10%. When the user asks how likely they are to
   run out, compute it in code instead:
-  - one repeated step: with k = floor((budget − fixed costs) / cost per attempt) affordable
-    attempts, P(running out) = (1 − p)^k;
+  - one repeated step: with k = max(0, floor((budget − fixed costs) / cost per attempt))
+    affordable attempts, P(running out) = (1 − p)^k (so 100% when the budget doesn't cover
+    the fixed costs plus one attempt);
   - several steps: simulate the attempt counts (geometric per step) and report the share of
     runs whose total exceeds the budget.
 - **Value only what sells.** An outcome with fewer than `min_listings` instant-buyout listings
