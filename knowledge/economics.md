@@ -14,7 +14,7 @@ For one repeated step with chance **p** per attempt and cost **c** per attempt:
 | Attempts for 50% | ln(0.5) / ln(1 − p) ≈ 0.69 / p | Half of runs finish by here |
 | Attempts for 90% (n90) | ln(0.1) / ln(1 − p) ≈ 2.3 / p | The bad-luck run; 1 run in 10 is worse |
 | Expected cost C | base + Σ c / p | What the craft costs on average |
-| Bad-run cost C90 | base + Σ c · n90 | What you must be able to afford |
+| Bad-run cost C90 | base + Σ c · n90 | What you must be able to afford. Each step is taken at its own n90, so for multi-step crafts it is a conservative ceiling (exceeded less than 1 time in 10) |
 | Value V | Σ pᵢ · P25ᵢ · (1 − u) + p_fail · S | P25 = 25th percentile of instant-buyout listings, u = undercut (5%), S = salvage |
 | Profit | V − C | Per finished craft |
 | Profit per hour | (V − C) / (minutes / 60) | The ranking number |
@@ -69,6 +69,10 @@ code (a few lines of Python with `random`) and report P(total profit < 0) and th
 percentile outcome, rather than only the mean.
 
 ## Liquidity: will it sell?
+
+Listing counts measure supply, not sales: unsold items can sit at the same price for days.
+Exchange volume (currency, essences, fossils) is a real sales measure; for items, compare the
+same search a few hours apart (see the [playbook](playbook.md), step 5).
 
 | Signal | Where | Reading |
 | --- | --- | --- |

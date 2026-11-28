@@ -25,8 +25,10 @@ bench in every town from Act 2 (3.29).
 | Can have up to 3 Crafted Modifiers (multimod) | suffix | 2 Divine | Itself uses one crafted slot, so you gain two more crafts |
 
 **Partial locks:** when the side holds more mods than the lock covers, the protected mods are
-reportedly chosen at random *(medium: one tested source)*. Use a 1-lock only when that side holds
-exactly one mod you care about, and a 2-lock when it holds exactly two. Whether a partial lock
+reportedly chosen at random *(medium: one tested source)*. So a 1-lock is safe only when that
+side holds **exactly one mod in total** (the one you want), and a 2-lock only when it holds
+exactly two mods, both wanted. With a wanted mod and an unwanted one on the side, a 1-lock may
+protect the unwanted one: remove the extra mod first, or use the full lock. Whether a partial lock
 also protects a mod added to that side later is **not verified**: test it before relying on it.
 The partial locks are also **non-exclusive** for the Recombinator, which matters there (see
 [recombinator.md](recombinator.md)).
@@ -74,7 +76,8 @@ item. *(Costs from the patch notes; the wiki tables didn't list them yet.)*
 
 **Lock and reroll a side** (replaces Harvest "keep prefixes"):
 1. Item has 2–3 good prefixes and bad suffixes.
-2. Craft "Prefixes cannot be changed" (or a 1/2-lock if the side holds exactly 1/2 good mods).
+2. Craft "Prefixes cannot be changed" (or a 1/2-lock if the prefix side holds only 1/2 mods,
+   all of them wanted).
 3. Scour (wipes suffixes and the lock), or Chaos / Harvest tag reforge (rerolls suffixes only).
 4. Repeat until the suffix you want appears. Cost per loop = the lock + the reroll.
 

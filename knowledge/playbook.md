@@ -16,15 +16,19 @@ expensive materials must show up as the small gain it really is, not as a big sa
 3. **Do arithmetic in code.** Any sum beyond what a tool returns (a candidate craft's expected
    cost, a multi-step chain) is computed with a short `uv run python -c "..."`, and the formula
    is shown. See [economics.md](economics.md) for the formulas.
-4. **Two kinds of crafts, always labelled:**
-   - **Ranked**: a recipe in `recipes/`, priced end to end by `rank_crafts` or
-     `evaluate_recipe`. This is the strongest answer.
-   - **Candidate**: a craft described in [strategies/profit-crafts.md](strategies/profit-crafts.md)
-     or another page here, priced live with the tools but not yet a recipe. Say so, say what
-     was not priced, and offer to draft a recipe with
-     [scripts/import_recipe.md](../scripts/import_recipe.md) so it can be ranked.
-   - Never present a craft that is in neither place. If the knowledge base has nothing that fits,
-     say that.
+4. **Two kinds of crafts, always labelled and never mixed in one table:**
+   - **Ranked**: an entry `rank_crafts` returned in `items` (or an `evaluate_recipe` result with
+     `rankable: true`). Only these are recommendations, and only these go in the ranked table.
+     A recipe that is excluded, or that `evaluate_recipe` reports as `rankable: false`, is not
+     ranked: report it and its reasons.
+   - **Candidate**: a craft documented in [strategies/profit-crafts.md](strategies/profit-crafts.md)
+     or another page here that has no recipe yet. It is a **recipe draft to consider**, not a
+     recommendation. You may price its inputs and its sale with the tools to show whether it is
+     worth drafting, in a separate "candidates (not ranked)" list that says what was not priced.
+     Then offer to draft a recipe with [scripts/import_recipe.md](../scripts/import_recipe.md)
+     so the server can price and rank it.
+   - Never name a craft that is in neither place. If `rank_crafts` returns nothing eligible,
+     say so first; candidates come after that, labelled as drafts.
 5. **Unverified means unverified.** Relay every warning the tools return. All shipped recipes
    are unverified until the user checks them in game.
 6. **Patch check.** Before recommending a method, check [patch-3.30.md](patch-3.30.md)
@@ -40,17 +44,22 @@ are moving fast; see "Rate drift" in [economics.md](economics.md).
 
 ### 2. Ranked crafts first
 
-- `rank_crafts(budget_div=<budget>, include_unverified=true, limit=10)`. Use `risk="low"` when
-  the user can't absorb a bad run, `risk="high"` only when asked.
-- For each result, quote: profit per craft, **profit per hour**, ROI, C (expected cost),
-  C90 (bad-run cost), V (value), the outcome listing counts and every warning.
+- `rank_crafts(budget_div=<budget>, include_unverified=true, limit=5)`. Use `risk="low"` when
+  the user can't absorb a bad run, `risk="high"` only when asked. Each item carries its full
+  breakdown and inputs, so a `limit` of 10 can return 60k+ characters; keep it small and
+  call `evaluate_recipe(id)` for the details of the one you explain.
+- For each result, quote: `profit` per craft, **`profit_per_hour`**, `roi`, `c` (expected
+  cost), `c90` (bad-run cost), `v` (value), the outcome listing counts and every warning. All
+  are in chaos, with the divine equivalents alongside.
 - Read the `excluded` list. "Illiquid" or "no trade price" exclusions are information:
-  report them briefly.
+  report them briefly. "Trade rate limited ... retry in Ns" means wait that long and call again
+  (results are cached for 20 minutes, so the retry only searches what is missing).
 
 ### 3. Candidate crafts from the knowledge base
 
-Pick 2 to 5 candidates from [strategies/profit-crafts.md](strategies/profit-crafts.md) that fit
-the budget, then price each one:
+Optional, and always after the ranked results: pick up to 3 documented crafts from
+[strategies/profit-crafts.md](strategies/profit-crafts.md) that fit the budget and have no
+recipe, and price them as drafts (rule 4):
 
 | What | Tool |
 | --- | --- |
@@ -61,7 +70,8 @@ the budget, then price each one:
 | Cluster jewels | `cluster_combo_survey` to rank enchants, then `cluster_combos` to confirm pairs and get profit per hour |
 
 Then compute in code: expected cost C, the bad-run cost C90, value V and profit V − C, plus
-profit per hour from an honest minutes estimate (include listing and selling time).
+profit per hour from an honest minutes estimate (include listing and selling time). These are
+draft estimates; the recipe, once written, is what gets ranked.
 
 ### 4. Cheap-materials questions
 
@@ -77,9 +87,14 @@ them did not.
 
 ### 5. "Top selling" and demand questions
 
-- **Liquidity is the selling signal we can measure:** the instant-buyout listing count from
-  `price_trade_query`, and `volume_or_listings` on poe.ninja rows. Many listings at a stable
-  p25 means it sells. Few listings, or a p25 far below the median, means a thin market.
+- **Listings show supply, not sales.** The instant-buyout count from `price_trade_query`
+  (`total`) and `volume_or_listings` on poe.ninja stash rows count what is for sale; unsold
+  items can sit at the same p25 for days. Say "N listed", never "sells N".
+- **Evidence of sales**, when the user wants it: for exchange items (currency, essences,
+  fossils) poe.ninja's `volume_or_listings` is traded volume, a real sales measure. For items,
+  run the same search twice some hours apart: listings that vanished (and weren't repriced)
+  are probable sales, and a falling p25 with a shrinking count means buyers are taking the
+  cheap end. Few listings, or a p25 far below the median, means a thin market either way.
 - **Build popularity** (poe.ninja builds page) is a strong hint for demand, but poe.ninja says
   its builds API is internal and not for third-party use, so the tools don't fetch it. Ask the
   user to look at https://poe.ninja/poe1/builds/ (skills, items per slot), or reason from what
@@ -87,10 +102,14 @@ them did not.
 
 ### 6. Rank and present
 
-Sort by **risk-adjusted profit per hour**, not by sale price. Use this table:
+Sort ranked crafts by **risk-adjusted profit per hour**, not by sale price. Use this table for
+ranked crafts only:
 
-| Craft | Kind | Budget (C / C90) | Value V | Profit / craft | Profit / hr | ROI | Hit chance | Listings | Notes |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Craft | Budget (C / C90) | Value V | Profit / craft | Profit / hr | ROI | Hit chance | Listings | Warnings |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+
+Candidates go in a separate list below it, each marked "draft, not ranked", with what was
+priced, what wasn't, and the offer to turn it into a recipe.
 
 Then, for the top 1 to 3, give the how-to: steps, the materials list with quantities, the
 odds per step and where they come from, the stop rule, and the tips from the method's page.
@@ -103,8 +122,11 @@ End with the warnings: unverified, thin market, falling prices, and what was not
 - **ROI shows the capital risk.** A 300-div craft that nets 10 div is a 3% ROI. One bad run, a
   5% price drop or a slow sale wipes it out. Say so plainly, and prefer it only when C90 fits
   the budget and the market is deep. See "Capital and variance" in [economics.md](economics.md).
-- **C90 against budget.** If C90 is over the user's budget, there is at least a 10% chance they
-  run out of money before the craft finishes. Say that in those words.
+- **C90 against budget.** `c90` prices every repeated step at its own 90th-percentile attempt
+  count. For a one-step craft, C90 over budget means about a 1-in-10 chance of running out of
+  money before the craft finishes. For multi-step crafts C90 is a conservative ceiling: all
+  steps rarely go badly at once, so the real chance of exceeding C90 is below 10%. Say "a bad
+  run can cost more than your budget", and give the one-in-ten figure only for one-step crafts.
 - **Value only what sells.** An outcome with fewer than `min_listings` instant-buyout listings
   has no reliable price. Treat it as zero (or salvage), not as its asking price.
 - **Falling markets.** If the sale item's 7-day trend is strongly negative, the price at sale

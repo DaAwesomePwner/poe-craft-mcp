@@ -3,7 +3,8 @@
 Crafts people make to sell, grouped by budget, with what to price for each. **None of these
 are promises**: margins move daily. Price them live with the [playbook](../playbook.md) before
 recommending one. "Recipe" means the repo has a YAML recipe that `rank_crafts` can price end to
-end; everything else is a **candidate** that Claude prices by hand with the tools.
+end; everything else is a **candidate**: a recipe draft that Claude can price as an estimate,
+but never ranks or recommends until it is a recipe.
 
 Evidence: 3.26–3.30 community guide titles (bLut, Travic, Master T, DapperDD and others, via
 poebuilds.cc), the 3.30 builds page, and this repo's starter recipes. Margins in guides were not

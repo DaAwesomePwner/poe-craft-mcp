@@ -53,7 +53,10 @@ denominator. Examples from this repo's 3.30 game data:
 **Chaos odds for one mod are not a single draw.** A chaos reroll draws 4 to 6 mods in sequence,
 each one removing its group and filling sides. A rough estimate is
 `1 − Π(1 − w / W_remaining)` over about 4.4 draws, but use `mod_odds` (method `chaos`) or
-Craft of Exile, which model it exactly. The shortcut "4.4 × w / W" overstates the chance.
+Craft of Exile instead. `mod_odds` computes small pools exactly and large pools with a seeded
+Monte Carlo estimate; if its `warnings` say the chance is unresolved (no hit in the samples),
+only the stated upper bound is meaningful, so don't build a cost on it. The shortcut
+"4.4 × w / W" overstates the chance.
 
 ## Attempts and confidence
 
@@ -79,8 +82,9 @@ on hand**, not the average.
   pair, and why "either partner" Regals are about 3.7× better than chasing one notable.
 - **"Both of" is much worse.** Two mods on the same item share the denominator, the group
   exclusions and the side limits, so multiplying their single chances usually *overstates* the
-  odds. Requiring Flagellant's **and** Armadillo on a Granite Flask cuts the per-Alteration
-  chance about 33-fold (0.0106 to 0.00032). Simulate or chain the conditional draws.
+  odds. Requiring Flagellant's **and** Armadillo on a Granite Flask (alt + aug spam) cuts the
+  chance per Alteration about 33-fold (0.0106 to 0.00032). Simulate or chain the conditional
+  draws.
 - **Split the craft into steps.** Getting mod A, then locking or blocking, then rolling for B is
   usually far cheaper than rolling for A and B together. Most of advanced crafting is this.
 
@@ -89,7 +93,7 @@ on hand**, not the average.
 | Craft step | p | Average | 90% |
 | --- | --- | --- | --- |
 | Armadillo on an ilvl 84 Granite Flask, per Alteration | 0.0106 | 95 | 217 |
-| Flagellant's and Armadillo together, per Alteration | 0.00032 | 3,106 | 7,150 |
+| Flagellant's and Armadillo together, per Alteration in an alt + aug loop (Augmentation when one affix is missing; about 0.008 Augmentations per Alteration). Alteration alone, no Augmentation: ≈ 0.00016 | 0.00032 | 3,106 | 7,150 |
 | Mage Hunter on a Large spell cluster (ilvl 75), per Alteration/Augmentation cycle | 0.0278 | 36 (+9.9 Augmentations) | 82 |
 | Regal hitting either partner of Mage Hunter | 0.048 | 21 | 47 |
 

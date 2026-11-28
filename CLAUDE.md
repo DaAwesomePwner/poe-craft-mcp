@@ -10,9 +10,9 @@ cheap materials, what sells), use the knowledge base in [knowledge/](knowledge/R
    never quote a remembered price.
 2. Explain mechanics and odds from the pages it links. Check
    [knowledge/patch-3.30.md](knowledge/patch-3.30.md) before recommending a method.
-3. Label every craft as **ranked** (a recipe priced by `rank_crafts`/`evaluate_recipe`) or
-   **candidate** (from the knowledge base, priced by hand with the tools), and relay the tools'
-   warnings.
+3. Recommend only **ranked** crafts (entries `rank_crafts` returns). Crafts documented in the
+   knowledge base without a recipe are **candidates**: recipe drafts, listed separately and
+   never ranked alongside. Relay the tools' warnings.
 
 ## Development
 

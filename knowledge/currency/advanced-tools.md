@@ -36,11 +36,14 @@
   before committing. It can't preview the bench, Harvest, the Recombinator or beastcrafting, and
   using any of those clears it.
 - 3.30: mirroring or imprinting no longer clears it.
-- Changing quality, sockets or implicits rerolls the preview cheaply; this is how crafters "roll
-  the preview" until it shows the outcome they want, then use the orb.
+- Changing quality, sockets or implicits **clears** the foresight. Seeing a new outcome needs a
+  **new Lock**, so every preview costs one Hinekora's Lock. Crafters who chase a 1-in-N slam with
+  previews (lock, look, clear with a socket change if bad, lock again) spend about N Locks.
 - A beastcraft applies it to a magic item (not corrupted).
-- **Cost check:** about 150 div each on 2026-11-28. It only pays when the step it fixes is worth
-  more than that, i.e. on mirror-tier items.
+- **Cost check:** about 150 div each on 2026-11-28. Chasing a 1-in-N outcome with previews costs
+  about N Locks, so it only pays when the outcome is worth more than N × the Lock price (plus the
+  orbs), i.e. on mirror-tier items. The RF sceptre in
+  [high-end-crafting.md](../strategies/high-end-crafting.md) is the example.
 
 ## Foulborn orbs and new 3.30 exalts
 

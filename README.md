@@ -126,8 +126,9 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 3.30 (orbs, influence and the Awakener's Orb and Orb of Dominance, eldritch, recombinators,
 metacrafting, mirror-tier methods), how the odds work, and how to judge profit at live prices.
 Claude Code sessions in this repo read it through [CLAUDE.md](CLAUDE.md), so you can also ask
-"how do I craft X and what are the odds?" or "which materials are cheap this week?". Crafts it
-describes that are not recipes yet are priced by hand and labelled as candidates.
+"how do I craft X and what are the odds?" or "which materials are cheap this week?". Only
+recipes are ranked; crafts it describes without a recipe are shown separately as drafts you can
+turn into recipes.
 
 **What to expect on a fresh clone.** `recipes/` holds two kinds of files, all `unverified`, so
 rankings and `list_recipes` hide them by default:

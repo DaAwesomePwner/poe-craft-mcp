@@ -17,7 +17,7 @@ PAGES = sorted(KNOWLEDGE.rglob("*.md")) + [ROOT / "CLAUDE.md"]
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 TOOL_CALL = re.compile(r"`([a-z_]+)\(")
 TOOL_NAME = re.compile(r"`((?:get|list|price|mod|evaluate|rank|cluster)_[a-z_]+)`")
-RECIPE_ID = re.compile(r"`([a-z0-9]+(?:-[a-z0-9]+){2,})`")
+RECIPE_ID = re.compile(r"`([a-z0-9]+(?:-[a-z0-9]+)+)`")
 
 
 def _local_links(page: Path) -> list[str]:

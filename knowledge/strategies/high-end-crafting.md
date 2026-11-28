@@ -35,7 +35,8 @@ in one go; it's built in steps, each one made cheap by controlling the odds.
 
 ### B. Lock one side, reroll the other
 1. 2–3 good prefixes, bad suffixes.
-2. Lock prefixes (partial lock if exactly 1–2 good prefixes).
+2. Lock prefixes (a partial lock only if the prefix side holds just those 1–2 good mods and
+   nothing else).
 3. Reroll suffixes: Scour then rebuild, Chaos, Harvest tag reforge, or the bench "reroll 3".
 4. Repeat. Cost per loop = lock + reroll; P = chance the suffix you need appears.
 
