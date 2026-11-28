@@ -93,7 +93,7 @@ on hand**, not the average.
 | Craft step | p | Average | 90% |
 | --- | --- | --- | --- |
 | Armadillo on an ilvl 84 Granite Flask, per Alteration | 0.0106 | 95 | 217 |
-| Flagellant's and Armadillo together, per Alteration in an alt + aug loop (Augmentation when one affix is missing; about 0.008 Augmentations per Alteration). Alteration alone, no Augmentation: ≈ 0.00016 | 0.00032 | 3,106 | 7,150 |
+| Flagellant's and Armadillo together, per Alteration in an alt + aug loop (Augmentation only when the Alteration gave a single affix that is one of the two targets; about 0.008 Augmentations per Alteration). Alteration alone, no Augmentation: ≈ 0.00016 | 0.00032 | 3,106 | 7,150 |
 | Mage Hunter on a Large spell cluster (ilvl 75), per Alteration/Augmentation cycle | 0.0278 | 36 (+9.9 Augmentations) | 82 |
 | Regal hitting either partner of Mage Hunter | 0.048 | 21 | 47 |
 

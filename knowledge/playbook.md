@@ -17,10 +17,11 @@ expensive materials must show up as the small gain it really is, not as a big sa
    cost, a multi-step chain) is computed with a short `uv run python -c "..."`, and the formula
    is shown. See [economics.md](economics.md) for the formulas.
 4. **Two kinds of crafts, always labelled and never mixed in one table:**
-   - **Ranked**: an entry `rank_crafts` returned in `items` (or an `evaluate_recipe` result with
-     `rankable: true`). Only these are recommendations, and only these go in the ranked table.
-     A recipe that is excluded, or that `evaluate_recipe` reports as `rankable: false`, is not
-     ranked: report it and its reasons.
+   - **Ranked**: an entry in the `items` that `rank_crafts` returned for the user's budget and
+     risk. Only these are recommendations, and only these go in the ranked table.
+     `evaluate_recipe` is for explaining one of them; its `rankable: true` alone doesn't qualify
+     a craft, because the budget and liquidity filters run later, in `rank_crafts`. A recipe in
+     `excluded` is not ranked: report it and its reasons.
    - **Candidate**: a craft documented in [strategies/profit-crafts.md](strategies/profit-crafts.md)
      or another page here that has no recipe yet. It is a **recipe draft to consider**, not a
      recommendation. You may price its inputs and its sale with the tools to show whether it is
@@ -49,11 +50,13 @@ are moving fast; see "Rate drift" in [economics.md](economics.md).
   breakdown and inputs, so a `limit` of 10 can return 60k+ characters; keep it small and
   call `evaluate_recipe(id)` for the details of the one you explain.
 - For each result, quote: `profit` per craft, **`profit_per_hour`**, `roi`, `c` (expected
-  cost), `c90` (bad-run cost), `v` (value), the outcome listing counts and every warning. All
-  are in chaos, with the divine equivalents alongside.
+  cost), `c90` (bad-run cost), `v` (value), the outcome listing counts and every warning. The
+  money figures are in chaos with divine equivalents alongside; `roi` is a ratio (0.46 = 46%)
+  and listing counts are counts.
 - Read the `excluded` list. "Illiquid" or "no trade price" exclusions are information:
-  report them briefly. "Trade rate limited ... retry in Ns" means wait that long and call again
-  (results are cached for 20 minutes, so the retry only searches what is missing).
+  report them briefly. "Trade rate limited ... retry in Ns" means wait that long and call again.
+  Trade results are cached for `trade_cache_min` minutes (20 by default), so a retry reuses
+  fresh results and searches again only what is missing or has expired.
 
 ### 3. Candidate crafts from the knowledge base
 
@@ -91,10 +94,11 @@ them did not.
   (`total`) and `volume_or_listings` on poe.ninja stash rows count what is for sale; unsold
   items can sit at the same p25 for days. Say "N listed", never "sells N".
 - **Evidence of sales**, when the user wants it: for exchange items (currency, essences,
-  fossils) poe.ninja's `volume_or_listings` is traded volume, a real sales measure. For items,
-  run the same search twice some hours apart: listings that vanished (and weren't repriced)
-  are probable sales, and a falling p25 with a shrinking count means buyers are taking the
-  cheap end. Few listings, or a p25 far below the median, means a thin market either way.
+  fossils) poe.ninja's `volume_or_listings` is traded volume, a real sales measure. For items
+  there is only **indirect** evidence: run the same search twice some hours apart and count
+  listings that vanished. Each one may be a sale or a delisting, so present the turnover as a
+  hint, not a sales count. Few listings, or a p25 far below the median, means a thin market
+  either way.
 - **Build popularity** (poe.ninja builds page) is a strong hint for demand, but poe.ninja says
   its builds API is internal and not for third-party use, so the tools don't fetch it. Ask the
   user to look at https://poe.ninja/poe1/builds/ (skills, items per slot), or reason from what
@@ -122,11 +126,14 @@ End with the warnings: unverified, thin market, falling prices, and what was not
 - **ROI shows the capital risk.** A 300-div craft that nets 10 div is a 3% ROI. One bad run, a
   5% price drop or a slow sale wipes it out. Say so plainly, and prefer it only when C90 fits
   the budget and the market is deep. See "Capital and variance" in [economics.md](economics.md).
-- **C90 against budget.** `c90` prices every repeated step at its own 90th-percentile attempt
-  count. For a one-step craft, C90 over budget means about a 1-in-10 chance of running out of
-  money before the craft finishes. For multi-step crafts C90 is a conservative ceiling: all
-  steps rarely go badly at once, so the real chance of exceeding C90 is below 10%. Say "a bad
-  run can cost more than your budget", and give the one-in-ten figure only for one-step crafts.
+- **C90 against budget.** `c90` adds up every repeated step at its own 90th-percentile attempt
+  count. It is a planning figure, not an exact percentile: for multi-step crafts the chance of
+  spending more than C90 can be above or below 10%. When the user asks how likely they are to
+  run out, compute it in code instead:
+  - one repeated step: with k = floor((budget − fixed costs) / cost per attempt) affordable
+    attempts, P(running out) = (1 − p)^k;
+  - several steps: simulate the attempt counts (geometric per step) and report the share of
+    runs whose total exceeds the budget.
 - **Value only what sells.** An outcome with fewer than `min_listings` instant-buyout listings
   has no reliable price. Treat it as zero (or salvage), not as its asking price.
 - **Falling markets.** If the sale item's 7-day trend is strongly negative, the price at sale
