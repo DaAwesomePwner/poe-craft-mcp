@@ -122,6 +122,14 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 - "What's my chance per attempt of rolling `<mod id>` on a Vaal Regalia at ilvl 84 with chaos orbs?"
 - "Which Medium Cluster Jewel enchant with 4 passives has the most notable pairs worth 1 divine?"
 
+**Crafting knowledge base.** [knowledge/](knowledge/README.md) explains how crafting works in
+3.30 (orbs, influence and the Awakener's Orb and Orb of Dominance, eldritch, recombinators,
+metacrafting, mirror-tier methods), how the odds work, and how to judge profit at live prices.
+Claude Code sessions in this repo read it through [CLAUDE.md](CLAUDE.md), so you can also ask
+"how do I craft X and what are the odds?" or "which materials are cheap this week?". Only
+recipes are ranked; crafts it describes without a recipe are shown separately as drafts you can
+turn into recipes.
+
 **What to expect on a fresh clone.** `recipes/` holds two kinds of files, all `unverified`, so
 rankings and `list_recipes` hide them by default:
 
