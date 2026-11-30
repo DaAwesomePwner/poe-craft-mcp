@@ -22,6 +22,7 @@ from poe_craft_mcp.recipes.loader import (
     schema_problems,
 )
 from poe_craft_mcp.recipes.models import Recipe, TradeMaterial, WeightsChance, parse_version
+from poe_craft_mcp.services.recipe_odds import _options
 
 RECIPE_FIXTURES = Path(__file__).resolve().parent / "fixtures" / "recipes"
 REPO_RECIPES = Path(__file__).resolve().parents[1] / "recipes"
@@ -456,6 +457,15 @@ def test_weights_influences_are_canonical_and_empty_means_none() -> None:
     assert isinstance(empty.p_success, WeightsChance) and empty.p_success.influences == []
     with pytest.raises(ValidationError, match="unknown influence 'Exarch'"):
         Recipe.model_validate(mutated(steps=[_weights_step(influences=["Exarch"])]))
+
+
+def test_exalt_step_accepts_empty_existing_mods_and_passes_it_through() -> None:
+    """An exalt step on an empty rare keeps `existing_mods: []` (mod_odds tells it from None)."""
+    data = mutated(steps=[_weights_step(method="exalt", existing_mods=[])])
+    assert schema_problems(data) == []
+    chance = Recipe.model_validate(data).steps[0].p_success
+    assert isinstance(chance, WeightsChance) and chance.existing_mods == []
+    assert _options(chance)["existing_mods"] == []
 
 
 def test_trade_material_loads_and_its_url_is_a_recipe_trade_url(tmp_path: Path) -> None:

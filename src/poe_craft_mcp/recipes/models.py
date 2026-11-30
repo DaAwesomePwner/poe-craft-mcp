@@ -98,8 +98,9 @@ class WeightsChance(_Model):
     enchant: str | None = Field(None, min_length=1)
     """Cluster jewel enchant (name, id or text), required for cluster jewel bases."""
     passives: int | None = Field(None, ge=1, le=12)
-    existing_mods: list[Text] | None = Field(None, min_length=1)
-    """Mods already on the magic item, for method `regal`."""
+    existing_mods: list[Text] | None = None
+    """Mods already on the item: the magic item for `regal`, the rare for `exalt` (`[]` is an
+    empty rare); mod_odds checks the count per method."""
     influences: list[str] | None = None
     """Influences of the base (Shaper, Elder, Crusader, Hunter, Redeemer, Warlord; at most 2,
     any case); [] means none, as for `mod_odds`."""
