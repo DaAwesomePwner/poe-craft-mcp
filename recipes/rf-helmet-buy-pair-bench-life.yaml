@@ -1,0 +1,65 @@
+# Starter recipe: unverified, drafted 2026-11-30 from live Covens data; odds and bench data from the RePoE 3.30.0.4.3 export. NOT verified in game.
+id: rf-helmet-buy-pair-bench-life
+name: Shaper/Elder helmet bought with Burning Damage + Increased AoE support mods and no life, finished with the bench life prefix (Righteous Fire Chieftain)
+tags: [rf, helmet, influence, bench, build-demand, starter]
+status: unverified
+verified_patch: null
+sources:
+  - "https://pohx.net/crafts/elder-rf-helmet/"
+  - "https://pohx.net/crafts/advanced-endgame-rf-helmet/"
+  - "https://poe.ninja/poe1/builds/covens?class=Chieftain&skills=Righteous+Fire"
+  # Buy search: Shaper + Elder helmet with both support mods, no life, at least one empty prefix.
+  - "https://www.pathofexile.com/trade/search/Covens/H4sIAAAAAAAAA31Ry27DIBD8F85W5Get5FeqCBFYN0i8uixVooh_Lzg9OGoSLrDM7Cwz3FgkQSmyw435QNo7dmARZEJxMsBys-IF_rwxugYoqHCKNWzRhgDvgFblGi7BaKlpB8sCknjXt23X99M0FbbSseoV3iJMhNy8aBrmYZ72fTd-vGkKEZLyu_vGXbInQO4XDjbQlQeERV-49SoWjR9hElRzVhdnXf6veqy6f9acp7fWahZ86Pf7YZzbcXjyxmM-bgTuwnxTb45SEHx5vD5EL9D6hLszGAtU40eBmh45zrvk9HfxlXNhWB3lixHxLELJRhPYBwXCtP4tGPUOlh4xBaruNuhqlK2DET0-R-v6BWMNrKpcAgAA"
+  # Sale search: the same helmet with +56 or more maximum Life.
+  - "https://www.pathofexile.com/trade/search/Covens/H4sIAAAAAAAAA42Q0W6DMAxF_yXPqAICRfRXpgplwayWAskcp1qF8u9L6Ato67Q8JTnX175ehWfFwYvLKqxjtIu4CA86kHo3IGKx8YTfVsEPB4mqZRSFmNAw0BPgmL7hyxnUyCeYJtA8VHVZVnXdtm1Sj-izX9JNyniIxYsi2cmu7euqOf-nKI82yLrvZdOVjUwld2UC5CwzpiDtOf50ucbrbvpnqmH33l21Yviw9DgsR9FsA51uYGbgvCBShHzULHYJC36mUWJMihm9ftHC35QDGpBhPjgwhW37YMa_sLZEwXFOt6NbULE1JrL0O83nG8D5mtn-AQAA"
+requires: []
+budget_div: 12
+base:
+  # Non-unique helmet (any base: the search uses the helmet category because the pair mods are what
+  # sell it), Shaper and Elder, "Supported by Increased Burning Damage" and "Supported by Increased
+  # Area of Effect", no +maximum Life, at least one empty prefix, not corrupted or mirrored,
+  # instant buyout.
+  trade_url: "https://www.pathofexile.com/trade/search/Covens/H4sIAAAAAAAAA31Ry27DIBD8F85W5Get5FeqCBFYN0i8uixVooh_Lzg9OGoSLrDM7Cwz3FgkQSmyw435QNo7dmARZEJxMsBys-IF_rwxugYoqHCKNWzRhgDvgFblGi7BaKlpB8sCknjXt23X99M0FbbSseoV3iJMhNy8aBrmYZ72fTd-vGkKEZLyu_vGXbInQO4XDjbQlQeERV-49SoWjR9hElRzVhdnXf6veqy6f9acp7fWahZ86Pf7YZzbcXjyxmM-bgTuwnxTb45SEHx5vD5EL9D6hLszGAtU40eBmh45zrvk9HfxlXNhWB3lixHxLELJRhPYBwXCtP4tGPUOlh4xBaruNuhqlK2DET0-R-v6BWMNrKpcAgAA"
+steps:
+  - action: bench_life_prefix
+    materials:
+      # Niko bench "+(56-70) to maximum Life" (EinharMasterIncreasedLife4, bench tier 4): 4 Regal Orb.
+      - { source: ninja, category: Currency, name: "Regal Orb", qty: 4 }
+outcomes:
+  - name: "Burning + AoE helmet with +56 to +70 maximum Life"
+    probability: 1
+    # Shaper + Elder helmet with both support mods and +56 or more maximum Life, instant buyout.
+    trade_url: "https://www.pathofexile.com/trade/search/Covens/H4sIAAAAAAAAA42Q0W6DMAxF_yXPqAICRfRXpgplwayWAskcp1qF8u9L6Ato67Q8JTnX175ehWfFwYvLKqxjtIu4CA86kHo3IGKx8YTfVsEPB4mqZRSFmNAw0BPgmL7hyxnUyCeYJtA8VHVZVnXdtm1Sj-izX9JNyniIxYsi2cmu7euqOf-nKI82yLrvZdOVjUwld2UC5CwzpiDtOf50ucbrbvpnqmH33l21Yviw9DgsR9FsA51uYGbgvCBShHzULHYJC36mUWJMihm9ftHC35QDGpBhPjgwhW37YMa_sLZEwXFOt6NbULE1JrL0O83nG8D5mtn-AQAA"
+salvage:
+  # Not used: the bench craft cannot fail, so there is no failed attempt.
+  fixed_chaos: 0
+minutes: 10
+notes: >-
+  Unverified: drafted 2026-11-30 from live Covens data (listing asks, not sales). Check every
+  step in game before relying on it. Who buys it: Righteous Fire Chieftain builds (poe.ninja
+  Covens, Chieftain + Righteous Fire) and the PoHx Elder/Shaper RF helmet guides; the helmet's
+  value is the pair of influenced support mods, "Socketed Gems are Supported by Level X Increased
+  Burning Damage" (Elder suffix IncreasedBurningDamageSupportedUber1-3, item level 68/75/82+) and
+  "Socketed Gems are Supported by Level X Increased Area of Effect" (Shaper prefix
+  AreaOfEffectSupportedUber1-3, item level 68/75/83+). Steps. (1) Buy a Shaper + Elder helmet that
+  already has both mods, no +maximum Life and at least one empty prefix (the base search uses the
+  pseudo "# Empty Prefix Modifiers" filter and excludes explicit +maximum Life). Listings of this
+  kind are what builders skip because the life prefix is missing. (2) At the crafting bench
+  (Niko) craft the life prefix "+(56-70) to maximum Life" (EinharMasterIncreasedLife4, bench tier
+  4): 4 Regal Orb per the 3.30 RePoE bench data. It uses the open prefix and the roll is uniform
+  between 56 and 70, so the sale is priced at the +56 or more threshold, the bench minimum, not
+  at the dearer +70 listings (about 27 divine at the 25th percentile on 2026-11-30, 46 listed).
+  A bench roll under the average sells under the median of those listings: the price used is the
+  25th percentile of the +56 listings, already lowered by the configured undercut. (3) List it.
+  There is no random step, so one outcome has probability 1 and nothing is left over to
+  salvage. Not modelled: (i) a base whose open prefix slot is blocked by a mod group the bench
+  life craft shares (only another maximum Life mod does, and the base search excludes it); (ii)
+  the sale listings may carry extra good mods (Concentrated Effect, resistances, a third
+  influenced mod), so a plain finished helmet may sell below the percentile; (iii) the bench
+  "+1 to Level of Socketed AoE Gems + (8-10)% AoE" prefix (JunMaster2SkillAreaOfEffectPercentAnd
+  AreaOfEffectGemLevel1-, 4 Chaos Orb) is an alternative for helmets whose Shaper prefix is
+  missing, not costed here; (iv) the time to find a base: the buy search showed only a handful
+  of listings, so expect to wait for one. Pricing: both searches ask for instant-buyout
+  listings only. Verify in game: the two mods' names and item levels on the helmet, that the
+  bench offers the life craft on a helmet with a Shaper + Elder prefix/suffix pair and its cost,
+  and that the sale search shows helmets like yours.
