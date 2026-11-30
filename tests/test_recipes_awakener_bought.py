@@ -85,6 +85,8 @@ def test_recipe_buys_both_bases_and_awakens_with_no_odds(recipe_id: str) -> None
     assert recipe.steps[0].p_success is None and recipe.steps[0].repeat_until is None
     names = {getattr(m, "name", None) for m in recipe.steps[0].materials}
     assert "Awakener's Orb" in names
+    orb = next(m for m in recipe.steps[0].materials if getattr(m, "name", "") == "Awakener's Orb")
+    assert orb.qty == 1  # type: ignore[union-attr]
     assert not names & {"Orb of Alteration", "Orb of Augmentation"}, "no alt spam"
     assert recipe.base.trade_url is not None
     assert len(bought_materials(recipe)) == 1 and bought_materials(recipe)[0].qty == 1

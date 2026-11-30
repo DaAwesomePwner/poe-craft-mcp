@@ -65,8 +65,16 @@ notes: >-
   not require it: it needs an open suffix after the merge, see the notes of the alt-spam recipe.
   (iii) Supply is thin: one magic Elder listing and about ten magic Shaper listings when
   priced, and about twenty sale listings at 20+ divine; buy one set at a time and re-check the
-  sale price before each. Prices when drafted (about 170 chaos per divine): Shaper base 6
-  divine, Elder base 7 divine, Awakener's Orb about 2 divine, sale about 22 divine at the 25th
+  sale price before each. (iv) Unusable listings: the listed price is the cheapest listing,
+  usable or not. A magic item has one more affix about half the time, and that affix is itself
+  influenced with chance equal to the weight share of influenced mods among the opposite-side
+  affixes: from the RePoE 3.30.0.4.3 export at item level 84, 12.8% of the suffix weight on a
+  Shaper Lathi and 15.6% on an Elder Lathi. So roughly 6-8% of magic listings (the share times
+  one half) hold a second influenced mod, and with one the Awakener's Orb keeps the wanted mod
+  only 1 time in 2. Read each listing's affixes before buying; skip one with a second
+  influenced mod. With a single magic Elder Lathi listing, that one listing may be unusable and
+  the usable supply can be zero (then wait or use the rare fallback in step 2). Prices when drafted (about 170 chaos per divine): Shaper base 6
+  divine (10 listings), Elder base 7 divine (1 listing), Awakener's Orb about 2 divine, sale about 22 divine at the 25th
   percentile. Minutes: about 10 (three purchases, the merge, listing). Verify in game: that the
   Awakener's Orb accepts the pair, keeps both mods, and that finished staves like yours sell at
   the sale search's price.
