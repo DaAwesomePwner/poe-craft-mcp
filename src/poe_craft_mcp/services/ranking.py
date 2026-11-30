@@ -12,7 +12,7 @@ from poe_craft_mcp.engine.rank import RISKS, rank
 from poe_craft_mcp.engine.types import Source
 from poe_craft_mcp.http.fetch import FetchError
 from poe_craft_mcp.recipes.loader import RecipeStore
-from poe_craft_mcp.services.craft_report import collect_sources, full_report
+from poe_craft_mcp.services.craft_report import collect_sources, compact_report, oldest_age
 from poe_craft_mcp.services.evaluate import Evaluation, evaluate_recipe
 from poe_craft_mcp.services.recipe_inputs import Pricer, TimeBudgetSpent
 
@@ -45,7 +45,7 @@ def check_request(req: RankRequest) -> None:
 
 
 def _item(ev: Evaluation, flags: tuple[str, ...], per_divine: float) -> dict[str, Any]:
-    return {**full_report(ev, per_divine), "flags": list(flags)}
+    return {**compact_report(ev, per_divine), "flags": list(flags)}
 
 
 def _note(store: RecipeStore, candidates: int, hidden: int, items: int, note: str | None) -> str:
@@ -67,9 +67,14 @@ def _note(store: RecipeStore, candidates: int, hidden: int, items: int, note: st
 
 async def rank_recipes(
     ctx: AppContext, store: RecipeStore, req: RankRequest
-) -> tuple[dict[str, Any], list[Source]]:
-    """Rank crafts by profit per hour; returns (payload, envelope sources). Raises ValueError
-    for bad arguments or when the divine rate (needed for the budget) is unavailable."""
+) -> tuple[dict[str, Any], list[Source], float | None]:
+    """Rank crafts by profit per hour; returns (payload, envelope sources, data age).
+    Sources cover the divine rate and the returned items only (excluded recipes keep just their
+    reason, which bounds the response), deduplicated by URL. The data age is the oldest age
+    over the divine rate and every recipe evaluated, returned or excluded (by `rank` or by
+    blockers), since an exclusion also rests on its prices; recipes skipped by the time
+    budget have no evaluation and are left out. Raises ValueError for bad arguments or
+    when the divine rate (needed for the budget) is unavailable."""
     check_request(req)
     try:
         currency = await get_ninja(ctx).dataset("Currency")
@@ -122,4 +127,6 @@ async def rank_recipes(
     note = _note(store, len(listing.recipes), listing.hidden_unverified, len(items), result.note)
     if note:
         payload["note"] = note
-    return payload, collect_sources(seen, *currency.sources())
+    used = [evaluated[r.breakdown.id] for r in result.items]
+    extra = currency.sources()
+    return payload, collect_sources(used, *extra, by_url=True), oldest_age(seen, *extra)
