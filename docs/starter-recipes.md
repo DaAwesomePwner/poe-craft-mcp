@@ -2,8 +2,10 @@
 
 Crafts taken from public guides and written as recipe files, so `rank_crafts` has real crafts
 to evaluate: three flask and wand crafts, four cluster jewel crafts in
-[Cluster jewels](#cluster-jewels), and one influenced staff craft in
-[Influenced staff (Awakener's Orb)](#influenced-staff-awakeners-orb). All of them are **unverified**: nobody has checked the steps in game, and
+[Cluster jewels](#cluster-jewels), one influenced staff craft in
+[Influenced staff (Awakener's Orb)](#influenced-staff-awakeners-orb), and four crafts for items
+popular builds buy in [Build-demand crafts](#build-demand-crafts-buy-the-key-mod-then-finish).
+All of them are **unverified**: nobody has checked the steps in game, and
 they stay hidden from rankings unless you pass `include_unverified=true`. The `notes` of each
 recipe walk through the craft step by step; `get_recipe <id>` shows them.
 
@@ -288,6 +290,60 @@ What to verify in game: both mods are influenced prefixes that a Lathi can roll 
 84 (the 20% more Attack mod needs 83+); the Awakener's Orb keeps exactly the influenced mods you
 expect; and that the sale search shows staves like yours. Then time an attempt and replace
 `minutes`.
+
+## Build-demand crafts (buy the key mod, then finish)
+
+Drafted 2026-11-30 from the build research in
+[knowledge/strategies/build-demand.md](../knowledge/strategies/build-demand.md): which rares
+the popular 3.30 builds buy, then crafts that start from a base already carrying the key mod.
+Each recipe's `notes` give the steps, the risks and what to check in game.
+
+| Recipe id | What you make | Who buys it |
+| --- | --- | --- |
+| `rf-helmet-buy-pair-bench-life` | Buy a Shaper/Elder helmet (ilvl 75+) with Supported by Burning Damage + Increased Area of Effect, no life and an open prefix; bench +(56-70) life | Righteous Fire Chieftain (97% wear a rare helmet) |
+| `lathi-awakened-bought-bases` | Buy a magic Shaper Lathi (20% more Attack Damage) and a magic Elder Lathi (Spell Damage per 10 Strength); Awakener's Orb | Strength-stacking staff builds |
+| `rf-helmet-awakened-burning-aoe` | Buy a magic Elder helmet (Burning Damage) and a magic Shaper helmet (Increased Area of Effect); Awakener's Orb | Righteous Fire Chieftain |
+| `twilight-regalia-aurabot-awakened` | Alt-aug a Redeemer (aura effect) and a Shaper (+1 socketed skill gems) ilvl 86 Twilight Regalia; Awakener's Orb | Aurabots |
+
+Live ranking, 2026-11-30, league Covens, budget 50 div, risk medium, `min_listings` 10, 5%
+undercut, divines at about 170 chaos. Some trade results were served from a cache up to about an
+hour old because the trade site was rate limiting. Figures in divines per attempt:
+
+| Recipe | C | V | Profit | Profit/hr | Sale listings |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `rf-helmet-buy-pair-bench-life` | 10.0 | 19.0 | 9.0 | 54 | 29 |
+| `lathi-awakened-bought-bases` | 15.0 | 20.9 | 5.9 | 35 | 20 |
+| `lathi-awakened-more-attack-spell-per-str` (for comparison: rolls its own bases) | 3.2 | 20.9 | 17.7 | 24 | 20 |
+| `rf-helmet-awakened-burning-aoe` | 8.7 | 7.6 | -1.1 | -7 | 30 |
+| `twilight-regalia-aurabot-awakened` | excluded: 3 sale listings (< 10) | | | | 3 |
+
+Read this before acting on it:
+
+- **Buying pre-rolled bases costs most of the margin.** The same Lathi staff earns about 17.7
+  div when you roll the bases yourself (about 660 Alterations) and about 5.9 div when you buy
+  them. Pre-rolled magic bases are also scarce: often 1 to 10 listings.
+- **Buying the finished pair and adding the bench mod** is the best fit for "buy the base with
+  the right mods". It is a flip: thin on the buy side (9 listings) and just under 10 div.
+- **Merging two bought helmets doesn't pay**: the pair sells for about what the two bases cost.
+- **The aurabot chest** shows about 111 div on paper, but its sale price is 3 asks of 100-150
+  div that may be 6-linked or finished. Treat it as an upper bound.
+- **Bought magic bases can hide a second influenced mod.** About 6-12% of them do, and then the
+  Awakener's Orb keeps your mod only half the time. Read each listing before buying.
+- **Bench costs.** The RePoE bench data names currencies by metadata id:
+  `CurrencyUpgradeToRare` is the Orb of Alchemy, `CurrencyUpgradeMagicToRare` the Regal Orb,
+  `CurrencyRerollRare` the Chaos Orb.
+
+Checked and not drafted (2026-11-30, live prices):
+
+- **Slayer Hunter/Warlord body armour**: the attack-crit body mod is Elder or Hunter, not
+  Warlord, and magic Hunter "additional curse" Astral Plates had 0 listings.
+- **Raise Spectre boots**: +2 to Raise Spectre is a Maven-only mod. Finished +1 Elder boots
+  with movement speed sold for less than the magic base.
+- **Shaper +1 totem shields**: the finished shield sells for less than the magic base (thousands
+  of listings).
+- **+1 minion Convoking Wand, bought magic, then Regal and bench**: about 0.2 div profit.
+- **Crusader explode Twilight Regalia**: plain explode chests sell for about 1 div; variants
+  weren't priced because the trade site locked the IP out.
 
 ## Researched but not added
 

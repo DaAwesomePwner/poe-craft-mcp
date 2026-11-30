@@ -84,6 +84,18 @@ verified. Popularity notes are from poe.ninja builds, 2026-11-28 (week 2 of Cove
   ("+2/+4 staff recomb tech" in 3.30, unverified) — see [recombinator.md](../currency/recombinator.md).
 - **Risk:** demand follows one skill's popularity; a nerf or a better build collapses it.
 
+### Build-demand items: buy the key mod, then finish *(recipes)*
+- **Why it sells:** the rares popular builds wear (RF helmets, aurabot chests, influenced
+  staves); see [build-demand.md](build-demand.md) for the builds and mods.
+- **Method:** buy a rare with the key mods and an open slot and add the bench mod, or merge two
+  single-influence magic bases with an Awakener's Orb ([influence.md](../currency/influence.md)).
+  Recipes: `rf-helmet-buy-pair-bench-life`, `lathi-awakened-bought-bases`,
+  `rf-helmet-awakened-burning-aoe`, `twilight-regalia-aurabot-awakened`.
+- **Price:** the bought bases or rare (trade searches), the Awakener's Orb or bench currency,
+  and the finished item. `rank_crafts` does all of it.
+- **Risk:** pre-rolled bases are scarce and priced near their value; rolling the bases yourself
+  (`lathi-awakened-more-attack-spell-per-str`) usually earns more. Thin buy and sale sides.
+
 ### Righteous Fire gear (rings, gloves) *(candidate)*
 - **Why it sells:** RF was a top-5 main skill in 3.30 week 2; a 3.30 guide claims "70 div/hr" on RF
   rings *(unverified)*.
