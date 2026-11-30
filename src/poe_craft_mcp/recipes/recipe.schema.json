@@ -83,6 +83,18 @@
             "chaos": { "type": "number", "minimum": 0 },
             "label": { "type": "string", "minLength": 1 }
           }
+        },
+        {
+          "description": "Priced like a trade-URL base: p25 of the saved search's instant-buyout listings.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["source", "trade_url", "label", "qty"],
+          "properties": {
+            "source": { "const": "trade" },
+            "trade_url": { "type": "string", "minLength": 1 },
+            "label": { "type": "string", "minLength": 1 },
+            "qty": { "type": "number", "exclusiveMinimum": 0 }
+          }
         }
       ]
     },
@@ -100,7 +112,21 @@
             "ilvl": { "type": "integer", "minimum": 1, "maximum": 100 },
             "enchant": { "type": "string", "minLength": 1 },
             "passives": { "type": "integer", "minimum": 1, "maximum": 12 },
-            "existing_mods": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
+            "existing_mods": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+            "influences": {
+              "description": "Up to 2 of Shaper, Elder, Crusader, Hunter, Redeemer, Warlord, any case, none twice; [] = no influences.",
+              "type": "array",
+              "maxItems": 2,
+              "items": { "type": "string", "pattern": "^\\s*([Ss][Hh][Aa][Pp][Ee][Rr]|[Ee][Ll][Dd][Ee][Rr]|[Cc][Rr][Uu][Ss][Aa][Dd][Ee][Rr]|[Hh][Uu][Nn][Tt][Ee][Rr]|[Rr][Ee][Dd][Ee][Ee][Mm][Ee][Rr]|[Ww][Aa][Rr][Ll][Oo][Rr][Dd])\\s*$" },
+              "allOf": [
+                { "contains": { "pattern": "^\\s*[Ss][Hh][Aa][Pp][Ee][Rr]\\s*$" }, "minContains": 0, "maxContains": 1 },
+                { "contains": { "pattern": "^\\s*[Ee][Ll][Dd][Ee][Rr]\\s*$" }, "minContains": 0, "maxContains": 1 },
+                { "contains": { "pattern": "^\\s*[Cc][Rr][Uu][Ss][Aa][Dd][Ee][Rr]\\s*$" }, "minContains": 0, "maxContains": 1 },
+                { "contains": { "pattern": "^\\s*[Hh][Uu][Nn][Tt][Ee][Rr]\\s*$" }, "minContains": 0, "maxContains": 1 },
+                { "contains": { "pattern": "^\\s*[Rr][Ee][Dd][Ee][Ee][Mm][Ee][Rr]\\s*$" }, "minContains": 0, "maxContains": 1 },
+                { "contains": { "pattern": "^\\s*[Ww][Aa][Rr][Ll][Oo][Rr][Dd]\\s*$" }, "minContains": 0, "maxContains": 1 }
+              ]
+            }
           }
         },
         {

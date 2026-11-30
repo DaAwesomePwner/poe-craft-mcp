@@ -5,7 +5,10 @@ from __future__ import annotations
 import re
 from typing import Annotated, Any, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+from poe_craft_mcp.gamedata.influence import MAX_INFLUENCES
+from poe_craft_mcp.gamedata.influence import NAMES as INFLUENCE_NAMES
 
 MIN_VERIFIED_PATCH = (3, 30, 0)
 PROBABILITY_TOLERANCE = 1e-6
@@ -57,7 +60,33 @@ class FixedMaterial(_Model):
     label: str = Field(min_length=1)
 
 
-Material = Annotated[NinjaMaterial | FixedMaterial, Field(discriminator="source")]
+class TradeMaterial(_Model):
+    """A material priced like a trade-URL base: p25 of its saved search's instant-buyout
+    listings. `label` names it in reports and `price_overrides`."""
+
+    source: Literal["trade"]
+    trade_url: str = Field(min_length=1)
+    label: str = Field(min_length=1)
+    qty: Positive
+
+
+Material = Annotated[NinjaMaterial | FixedMaterial | TradeMaterial, Field(discriminator="source")]
+
+
+def canonical_influences(names: list[str]) -> list[str]:
+    """Influence names as `mod_odds` spells them; raises ValueError like the tool does."""
+    by_key = {name.lower(): name for name in INFLUENCE_NAMES}
+    chosen: list[str] = []
+    for raw in names:
+        name = by_key.get(raw.strip().lower())
+        if name is None:
+            raise ValueError(f"unknown influence {raw!r}; use {', '.join(INFLUENCE_NAMES)}")
+        if name in chosen:
+            raise ValueError(f"influence {name} is listed twice")
+        chosen.append(name)
+    if len(chosen) > MAX_INFLUENCES:
+        raise ValueError(f"an item holds at most {MAX_INFLUENCES} influences, got {len(chosen)}")
+    return chosen
 
 
 class WeightsChance(_Model):
@@ -71,6 +100,14 @@ class WeightsChance(_Model):
     passives: int | None = Field(None, ge=1, le=12)
     existing_mods: list[Text] | None = Field(None, min_length=1)
     """Mods already on the magic item, for method `regal`."""
+    influences: list[str] | None = None
+    """Influences of the base (Shaper, Elder, Crusader, Hunter, Redeemer, Warlord; at most 2,
+    any case); [] means none, as for `mod_odds`."""
+
+    @field_validator("influences")
+    @classmethod
+    def _influences(cls, value: list[str] | None) -> list[str] | None:
+        return None if value is None else canonical_influences(value)
 
 
 class GuideChance(_Model):
@@ -204,6 +241,7 @@ class Recipe(_Model):
 
     def trade_urls(self) -> list[str]:
         urls = [self.base.trade_url, self.salvage.trade_url]
+        urls += [m.trade_url for step in self.steps for m in step.materials if m.source == "trade"]
         urls += [outcome.trade_url for outcome in self.outcomes]
         return [url for url in urls if url]
 

@@ -439,7 +439,7 @@ def test_exalt_on_a_rare_without_explicit_affixes(data: GameData) -> None:
     result = mod_odds(data, "Lathi", 85, ["Strength1"], "exalt", existing_mods=[])
     assert result["chance_per_attempt"] == pytest.approx(500 / 1500, abs=1e-8)
     assert result["existing_mods"] == [] and result["warnings"] == []
-    with pytest.raises(GameDataError, match="needs existing_mods.*or \[\] for a rare"):
+    with pytest.raises(GameDataError, match=r"needs existing_mods.*or \[\] for a rare"):
         mod_odds(data, "Lathi", 85, ["Strength1"], "exalt")
     with pytest.raises(GameDataError, match="needs existing_mods.*magic item"):
         mod_odds(data, "Lathi", 85, ["Strength1"], "regal", existing_mods=[])

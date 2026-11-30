@@ -18,7 +18,14 @@ from poe_craft_mcp.context import AppContext
 from poe_craft_mcp.engine.types import Source
 from poe_craft_mcp.envelope import source
 from poe_craft_mcp.http.fetch import FetchError
-from poe_craft_mcp.recipes.models import Base, FixedMaterial, NinjaLookup, NinjaMaterial, Salvage
+from poe_craft_mcp.recipes.models import (
+    Base,
+    FixedMaterial,
+    NinjaLookup,
+    NinjaMaterial,
+    Salvage,
+    TradeMaterial,
+)
 from poe_craft_mcp.services.priced import Priced
 from poe_craft_mcp.services.trade_pricing import (
     OutcomePrice,
@@ -97,9 +104,11 @@ class Pricer:
             kind, name, chaos, source("recipe knowledge base", fixed=True), "fixed"
         )
 
-    async def material(self, m: NinjaMaterial | FixedMaterial) -> Priced:
+    async def material(self, m: NinjaMaterial | FixedMaterial | TradeMaterial) -> Priced:
         if isinstance(m, FixedMaterial):
             return self.fixed("material", m.label, m.chaos)
+        if isinstance(m, TradeMaterial):
+            return await self.trade("material", m.label, m.trade_url)
         key = m.name or m.id or ""
         return self.override("material", key) or await self._ninja(
             "material", key, lambda: self.ninja.price(m.category, key)

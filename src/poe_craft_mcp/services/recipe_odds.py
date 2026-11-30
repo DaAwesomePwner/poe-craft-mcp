@@ -69,11 +69,12 @@ def _item_level(
 
 
 def _options(chance: WeightsChance) -> dict[str, Any]:
-    """Cluster enchant and regal inputs, passed only when the recipe sets them."""
+    """Cluster enchant, regal/exalt and influence inputs, passed only when the recipe sets them."""
     options = {
         "enchant": chance.enchant,
         "passives": chance.passives,
         "existing_mods": chance.existing_mods,
+        "influences": chance.influences,
     }
     return {key: value for key, value in options.items() if value is not None}
 
@@ -102,6 +103,7 @@ async def _weights(
         "method": result["method"],
         "target_mods": result["target_mods"],
         **{k: result[k] for k in ("enchant", "expected_materials") if result.get(k) is not None},
+        **({"influences": result["influences"]["names"]} if chance.influences else {}),
         "export_version": result["export_version"],
         "assumptions": result["assumptions"],
         "odds_warnings": result["warnings"],
