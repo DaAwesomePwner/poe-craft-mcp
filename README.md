@@ -73,7 +73,8 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
    This writes `data/gamedata/` from the RePoE fork export. Rerun it after a patch. The
    previous export is kept as `data/gamedata.previous`. Exports fetched before
    `item_classes.json` was added still work, but `mod_odds` with `influences` asks you to
-   rerun the script.
+   rerun the script. A running server keeps the export it loaded first, so restart the MCP
+   server (in Claude Desktop: restart the app) after a fetch.
 
 5. **Register the server with Claude.**
 
@@ -343,7 +344,7 @@ key. The ones you are most likely to change:
 | "no verified recipes" or an empty ranking | The shipped recipes are unverified: the examples are templates with placeholders, the starter crafts need checking in game (see [docs/starter-recipes.md](docs/starter-recipes.md)). Follow [Your first ranked answer](#your-first-ranked-answer): replace the placeholders, then rank with `include_unverified` or verify the recipe. `list_recipes` shows how many are hidden |
 | `list_recipes` shows `load_errors` | A recipe file failed validation and was skipped; the `reason` names the problem. Common: unquoted `verified_patch`, probabilities not summing to 1, an unknown key |
 | "no recipes loaded" | The server cannot find `recipes/`. Launch with `uv --directory <repo> run poe-craft-mcp`, or set `POE_CRAFT_RECIPES` |
-| Game data missing, or `mod_odds` fails | Run `uv run python scripts/fetch_gamedata.py` |
+| Game data missing, or `mod_odds` fails | Run `uv run python scripts/fetch_gamedata.py`, then restart the MCP server if it had already loaded an older export |
 | "a game data fetch is in progress or was interrupted" | A fetch was killed and left `data/gamedata.fetch.lock`. If no fetch is running, delete that file by hand and fetch again |
 | Prices are old or `stale: true` | poe.ninja or the trade site failed or is rate limiting (see `data/logs/ratelimit.log`), so cached data was served. Wait and retry; `refresh` reloads poe.ninja data (not the trade site) |
 | "Price unavailable ... Try again in about Ns" | The trade site rate-limited you with nothing cached. Wait that long |

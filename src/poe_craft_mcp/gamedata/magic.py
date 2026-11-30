@@ -44,15 +44,18 @@ def augs_per_cycle(candidates: Sequence[Candidate]) -> float:
 
 
 def check_existing(
-    data: GameData, item: BaseItem, existing: Sequence[ModDef], setup: CraftSetup
+    data: GameData, item: BaseItem, existing: Sequence[ModDef] | None, setup: CraftSetup
 ) -> list[str]:
-    """Validate the mods on the item a Regal or Exalted Orb upgrades; returns warnings."""
+    """Validate the mods on the item a Regal or Exalted Orb upgrades; returns warnings.
+
+    `existing` None means existing_mods was not given. An empty list is a rare with no explicit
+    affix (valid for 'exalt'); a magic item always has at least one, so 'regal' needs one."""
     regal = setup.kind == "regal"
-    if not existing:
-        rarity = "magic" if regal else "rare"
-        raise GameDataError(
-            f"method {setup.label!r} needs existing_mods: the mod ids already on the {rarity} item"
-        )
+    if existing is None or (regal and not existing):
+        detail = "the mod ids already on the magic item"
+        if not regal:
+            detail = "the mod ids already on the rare item, or [] for a rare with no explicit affixes"
+        raise GameDataError(f"method {setup.label!r} needs existing_mods: {detail}")
     warnings: list[str] = []
     for mod in existing:
         if mod.generation_type not in AFFIX_TYPES:
@@ -97,7 +100,7 @@ def apply_existing(
     data: GameData,
     item: BaseItem,
     targets: Sequence[ModDef],
-    existing: Sequence[ModDef],
+    existing: Sequence[ModDef] | None,
     setup: CraftSetup,
 ) -> tuple[BaseItem, list[ModDef], list[ModDef], list[str]]:
     """For 'regal'/'exalt': check existing_mods, add the tags they add to the item and drop
@@ -106,6 +109,7 @@ def apply_existing(
         ignored = ["existing_mods ignored: only the 'regal' and 'exalt' methods use them"]
         return item, list(targets), [], ignored if existing else []
     warnings = check_existing(data, item, existing, setup)
+    existing = existing or []  # check_existing rejects None
     item = replace(item, tags=item.tags | {t for m in existing for t in m.adds_tags})
     present = {m.id for m in existing}
     remaining = [m for m in targets if m.id not in present]

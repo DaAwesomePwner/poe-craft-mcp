@@ -72,8 +72,9 @@ def resolve_influences(
     chosen = _canonical(names)
     if data.influence_tags is None:
         raise GameDataError(
-            "influences need item_classes.json, which is not in the local game data export "
-            f"(it was fetched before the file was added); {FETCH_HINT}"
+            "influences need item_classes.json, which is not in the loaded game data export "
+            f"(it was fetched before the file was added); {FETCH_HINT}, then restart the MCP "
+            "server (the export is loaded once per server process)"
         )
     available = class_influences(data, base.item_class)
     if not available:

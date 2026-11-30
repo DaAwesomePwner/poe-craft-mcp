@@ -103,7 +103,7 @@ def mod_odds(
     targets = resolve_mods(data, dict.fromkeys(target_mods))
     setup = parse_method(data, item, method)
     warnings += list(setup.warnings)
-    existing = resolve_mods(data, dict.fromkeys(existing_mods or ()))
+    existing = None if existing_mods is None else resolve_mods(data, dict.fromkeys(existing_mods))
     item, targets, existing, existing_warnings = magic.apply_existing(
         data, item, targets, existing, setup
     )

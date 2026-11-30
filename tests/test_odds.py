@@ -362,7 +362,7 @@ def test_influences_need_item_classes_in_the_export(tmp_path: Path) -> None:
     assert old.influence_tags is None
     plain = mod_odds(old, "Lathi", 85, [SOCKETED], "alt")
     assert plain["chance_per_attempt"] == 0 and "needs influence" not in plain["warnings"][0]
-    with pytest.raises(GameDataError, match="item_classes.json.*fetch_gamedata.py"):
+    with pytest.raises(GameDataError, match="item_classes.json.*fetch_gamedata.py.*restart"):
         mod_odds(old, "Lathi", 85, [SOCKETED], "alt", influences=["Shaper"])
 
 
@@ -432,3 +432,24 @@ async def test_tool_passes_influences(config: Config) -> None:
     assert out["chance_per_attempt"] > 0 and out["influences"]["names"] == ["Shaper"]
     assert bad.is_error
     assert "unknown influence" in " ".join(getattr(c, "text", "") for c in bad.content)
+
+
+def test_exalt_on_a_rare_without_explicit_affixes(data: GameData) -> None:
+    # Plain Lathi ilvl 85: prefix IncreasedManaTwoHandWeapon1 1000, suffix Strength1 500.
+    result = mod_odds(data, "Lathi", 85, ["Strength1"], "exalt", existing_mods=[])
+    assert result["chance_per_attempt"] == pytest.approx(500 / 1500, abs=1e-8)
+    assert result["existing_mods"] == [] and result["warnings"] == []
+    with pytest.raises(GameDataError, match="needs existing_mods.*or \[\] for a rare"):
+        mod_odds(data, "Lathi", 85, ["Strength1"], "exalt")
+    with pytest.raises(GameDataError, match="needs existing_mods.*magic item"):
+        mod_odds(data, "Lathi", 85, ["Strength1"], "regal", existing_mods=[])
+
+
+async def test_tool_passes_empty_existing_mods_for_exalt(config: Config) -> None:
+    shutil.copytree(FIXTURE_DIR, config.data_dir / "gamedata")
+    args = {"base": "Lathi", "ilvl": 85, "target_mods": ["Strength1"], "method": "exalt"}
+    async with Client(build_server(config)) as client:
+        result = await client.call_tool("mod_odds", {**args, "existing_mods": []})
+    assert not result.is_error
+    out: dict[str, Any] = result.structured_content or {}
+    assert out["chance_per_attempt"] == pytest.approx(500 / 1500, abs=1e-8)
