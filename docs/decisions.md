@@ -7,7 +7,7 @@ reversed, rewrite its line and note what it replaces.
 
 - The repo is public at DaAwesomePwner/poe-craft-mcp under the MIT license. Why: public CI. (2026-11-23, v1 build, PR #1)
 - Each milestone lands on main as a PR, merged once CI is green and its code review approves. Why: the owner wants reviewable milestones. (2026-11-23, v1 build, PR #1)
-- Code is reviewed cross-model: Claude implements and Codex reviews (gpt-6.2-astra for medium/high-risk changes, gpt-6.2-sol for routine ones). Why: owner's choice. (2026-11-23, v1 build)
+- Agent work routes to Claude by default for every role (implement, explore, review) unless the owner names another provider for a task; Codex runs only as GitHub's automatic review when a PR is opened, and its comments are fixed like any review finding. Why: owner's choice. (2026-11-30, routing update) Replaces: Claude implements and a second vendor's models review every task (2026-11-23).
 - Python ≥ 3.12; CI runs ubuntu and windows × Python 3.12 and 3.13. Why: design doc stack, Windows is the main user platform. (2026-11-23, v1 build, PR #1)
 
 ## Privacy and secrets
