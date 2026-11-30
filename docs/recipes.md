@@ -102,6 +102,8 @@ evaluation. Influence tags need `item_classes.json` in the export; rerun
   counted. Mod groups of the existing mods are
   blocked, the rare side limits apply (3 + 3 on items, 2 + 2 on jewels) and tags the existing
   mods add (`adds_tags`) count.
+- `exalt`: the same draw on a rare whose mods are `existing_mods`; `existing_mods: []` is an
+  empty rare (omitting `existing_mods` is an error).
 - Cluster jewels (`Small/Medium/Large Cluster Jewel`) need `enchant`: the "Added Small Passive
   Skills grant" enchant by name, id or text, e.g. `Chaos Damage over Time`, `Minion Life`,
   `Spell Damage`. Its tag (RePoE `cluster_jewels.json`) is what notables' spawn weights
