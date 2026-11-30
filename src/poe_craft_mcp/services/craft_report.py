@@ -122,24 +122,42 @@ def compact_report(ev: Evaluation, chaos_per_divine: float | None) -> dict[str, 
     }
 
 
-def collect_sources(
-    evaluations: list[Evaluation], *extra: Source, by_url: bool = False
-) -> list[Source]:
-    """Envelope sources of every input, deduplicated by (name, url); with `by_url`, by url
-    alone (sources without one by name), keeping the freshest age."""
-    seen: dict[tuple[str, str | None], Source] = {}
+def _candidates(evaluations: list[Evaluation], extra: tuple[Source, ...]) -> list[Source]:
     candidates: list[Source] = [KB_SOURCE, *extra]
     for ev in evaluations:
         for i in ev.inputs:
             candidates += i.sources or ([i.source] if i.status == "ok" else [])
         candidates += [c.source for c in ev.chances if c.p is not None]
-    for s in candidates:
+    return candidates
+
+
+def collect_sources(
+    evaluations: list[Evaluation], *extra: Source, by_url: bool = False
+) -> list[Source]:
+    """Envelope sources of every input, deduplicated by (name, url); with `by_url`, by url
+    alone (sources without one by name), keeping the freshest age, marked stale when any
+    duplicate was. Use `oldest_age` for the age of the data actually used."""
+    seen: dict[tuple[str, str | None], Source] = {}
+    for s in _candidates(evaluations, extra):
         url = s.get("url")
         key = (url, None) if by_url and url else (s["name"], url)
         kept = seen.get(key)
-        if kept is None or by_url and _fresher(s, kept):
+        if kept is None:
             seen[key] = s
+        elif by_url:
+            freshest = s if _fresher(s, kept) else kept
+            seen[key] = {**freshest, "stale": bool(s.get("stale") or kept.get("stale"))}
     return list(seen.values())
+
+
+def oldest_age(evaluations: list[Evaluation], *extra: Source) -> float | None:
+    """Age in seconds of the oldest source behind `evaluations` (None when none has an age)."""
+    ages = [
+        s["age_seconds"]
+        for s in _candidates(evaluations, extra)
+        if s.get("age_seconds") is not None
+    ]
+    return max(ages) if ages else None
 
 
 def _fresher(a: Source, b: Source) -> bool:

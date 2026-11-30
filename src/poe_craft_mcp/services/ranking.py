@@ -12,7 +12,7 @@ from poe_craft_mcp.engine.rank import RISKS, rank
 from poe_craft_mcp.engine.types import Source
 from poe_craft_mcp.http.fetch import FetchError
 from poe_craft_mcp.recipes.loader import RecipeStore
-from poe_craft_mcp.services.craft_report import collect_sources, compact_report
+from poe_craft_mcp.services.craft_report import collect_sources, compact_report, oldest_age
 from poe_craft_mcp.services.evaluate import Evaluation, evaluate_recipe
 from poe_craft_mcp.services.recipe_inputs import Pricer, TimeBudgetSpent
 
@@ -67,9 +67,12 @@ def _note(store: RecipeStore, candidates: int, hidden: int, items: int, note: st
 
 async def rank_recipes(
     ctx: AppContext, store: RecipeStore, req: RankRequest
-) -> tuple[dict[str, Any], list[Source]]:
-    """Rank crafts by profit per hour; returns (payload, envelope sources). Raises ValueError
-    for bad arguments or when the divine rate (needed for the budget) is unavailable."""
+) -> tuple[dict[str, Any], list[Source], float | None]:
+    """Rank crafts by profit per hour; returns (payload, envelope sources, data age).
+    Sources cover the divine rate and the returned items only (excluded recipes keep just their
+    reason, which bounds the response), deduplicated by URL; the data age is the oldest age
+    among them, not the age of the freshest duplicate. Raises ValueError for bad arguments or
+    when the divine rate (needed for the budget) is unavailable."""
     check_request(req)
     try:
         currency = await get_ninja(ctx).dataset("Currency")
@@ -82,7 +85,6 @@ async def rank_recipes(
     undercut = ctx.config.undercut_pct / 100
     excluded: list[dict[str, str]] = []
     evaluated: dict[str, Evaluation] = {}
-    seen: list[Evaluation] = []
     for recipe in sorted(listing.recipes, key=lambda r: r.id):
         try:
             ev = await evaluate_recipe(ctx, recipe, pricer, undercut)
@@ -90,7 +92,6 @@ async def rank_recipes(
             reason = f"time budget: trade lookups stopped after {TIME_BUDGET_S:g} s; retry later"
             excluded.append({"id": recipe.id, "reason": reason})
             continue
-        seen.append(ev)
         blockers = ev.rank_blockers()
         if blockers:
             excluded.append({"id": recipe.id, "reason": "; ".join(blockers)})
@@ -122,4 +123,6 @@ async def rank_recipes(
     note = _note(store, len(listing.recipes), listing.hidden_unverified, len(items), result.note)
     if note:
         payload["note"] = note
-    return payload, collect_sources(seen, *currency.sources(), by_url=True)
+    used = [evaluated[r.breakdown.id] for r in result.items]
+    extra = currency.sources()
+    return payload, collect_sources(used, *extra, by_url=True), oldest_age(used, *extra)

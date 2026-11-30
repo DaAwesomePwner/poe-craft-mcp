@@ -97,7 +97,7 @@ def register(server: MCPServer, ctx: AppContext) -> None:
             tags=tags,
         )
         try:
-            payload, sources = await rank_recipes(ctx, get_recipe_store(ctx), req)
+            payload, sources, age = await rank_recipes(ctx, get_recipe_store(ctx), req)
         except ValueError as exc:
             raise ToolError(str(exc)) from None
-        return envelope(payload, sources)
+        return envelope(payload, sources, age)
