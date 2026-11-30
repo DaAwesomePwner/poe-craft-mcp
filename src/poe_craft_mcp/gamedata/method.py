@@ -12,10 +12,20 @@ RARE_DOMAINS = frozenset({"item"})
 MAGIC_DOMAINS = frozenset({"item", "flask", "jewel", "abyss_jewel", "affliction_jewel"})
 REGAL_DOMAINS = frozenset({"item", "jewel", "abyss_jewel", "affliction_jewel"})
 JEWEL_DOMAINS = frozenset({"jewel", "abyss_jewel", "affliction_jewel"})
-KIND_DOMAINS = {"rare": RARE_DOMAINS, "magic": MAGIC_DOMAINS, "regal": REGAL_DOMAINS}
+ADD_ONE_KINDS = ("regal", "exalt")
+"""Methods that add one affix to the item in existing_mods."""
+KIND_DOMAINS = {"rare": RARE_DOMAINS, "magic": MAGIC_DOMAINS}
+KIND_DOMAINS |= dict.fromkeys(ADD_ONE_KINDS, REGAL_DOMAINS)
+ADD_ONE_ALIASES = {
+    "regal": "regal",
+    "regal_orb": "regal",
+    "exalt": "exalt",
+    "exalted": "exalt",
+    "exalted_orb": "exalt",
+}
 METHOD_HELP = (
-    "use 'chaos', 'alt', 'alt_aug', 'regal' (with existing_mods), 'essence:<essence>' or "
-    "'fossil:<fossil>[,<fossil>...]'"
+    "use 'chaos', 'alt', 'alt_aug', 'regal' (magic item in existing_mods), 'exalt' (rare item "
+    "in existing_mods), 'essence:<essence>' or 'fossil:<fossil>[,<fossil>...]'"
 )
 RARE_JEWEL = replace(RARE, max_prefix=2, max_suffix=2)
 """Rare jewels (cluster jewels included) hold at most four affixes, two of each side."""
@@ -44,6 +54,11 @@ REGAL_RULE = (
     "still allowed (no mod group shared with existing_mods, side below the rare limit); tags the "
     "existing mods add (adds_tags) apply"
 )
+EXALT_RULE = (
+    "Exalted Orb adds exactly one affix to the rare item in existing_mods, drawn like a Regal "
+    "Orb's: from the mods still allowed (no mod group shared with existing_mods, side below the "
+    "rare limit); tags the existing mods add (adds_tags) apply"
+)
 JEWEL_LIMITS = (
     "Rare jewels have at most 2 prefixes and 2 suffixes (four affixes; "
     "https://www.poewiki.net/wiki/Cluster_jewel and https://www.poewiki.net/wiki/Jewel)"
@@ -55,7 +70,7 @@ class CraftSetup:
     label: str
     model: CountModel
     kind: str = "rare"
-    """'rare' (chaos/essence/fossil), 'magic' (alt, alt_aug) or 'regal'."""
+    """'rare' (chaos/essence/fossil), 'magic' (alt, alt_aug), 'regal' or 'exalt'."""
     fossils: tuple[Fossil, ...] = ()
     forced: tuple[ModDef, ...] = ()
     ilvl_cap: int | None = None
@@ -164,11 +179,13 @@ def _simple(base: BaseItem, kind: str) -> CraftSetup | None:
     if kind in ("alt_aug", "alt+aug", "altaug"):
         rules = (ALT_AUG_RULE, AUG_SPENDING_RULE)
         return CraftSetup(label="alt_aug", model=MAGIC, kind="magic", assumptions=rules)
-    if kind in ("regal", "regal_orb"):
+    label = ADD_ONE_ALIASES.get(kind)
+    if label is not None:
         jewel = base.domain in JEWEL_DOMAINS
-        rules = (REGAL_RULE, JEWEL_LIMITS) if jewel else (REGAL_RULE,)
+        rule = REGAL_RULE if label == "regal" else EXALT_RULE
+        rules = (rule, JEWEL_LIMITS) if jewel else (rule,)
         model = RARE_JEWEL if jewel else RARE
-        return CraftSetup(label="regal", model=model, kind="regal", assumptions=rules)
+        return CraftSetup(label=label, model=model, kind=label, assumptions=rules)
     return None
 
 
@@ -186,5 +203,5 @@ def parse_method(data: GameData, base: BaseItem, method: str) -> CraftSetup:
         raise GameDataError(f"unknown method {method!r}; {METHOD_HELP}")
     _check_domain(base, setup)
     setup = _apply_affix_limits(base, setup)
-    count = {"rare": (RARE_COUNT,), "magic": (MAGIC_COUNT,), "regal": ()}[setup.kind]
+    count = {"rare": (RARE_COUNT,), "magic": (MAGIC_COUNT,)}.get(setup.kind, ())
     return replace(setup, assumptions=(*count, *setup.assumptions))

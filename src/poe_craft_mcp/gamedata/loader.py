@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from poe_craft_mcp.context import AppContext
+from poe_craft_mcp.gamedata.influence import parse_influence_tags
 from poe_craft_mcp.gamedata.models import (
     AFFIX_TYPES,
     FETCH_HINT,
@@ -39,6 +40,7 @@ EXPORT_FILES = (
     "crafting_bench_options",
     "stat_translations",
     "cluster_jewels",
+    "item_classes",
 )
 REQUIRED_FILES = ("mods", "base_items", "essences", "fossils")
 GAMEDATA_DIRNAME = "gamedata"
@@ -75,9 +77,9 @@ def _read_json(path: Path, manifest: dict[str, Any] | None = None) -> Any:
 
 
 def _read_optional(directory: Path, name: str, manifest: dict[str, Any]) -> Any:
-    """A file only some features need (cluster_jewels, stat_translations), or None when
-    absent or not part of the manifest's download (an export fetched before the file was
-    added)."""
+    """A file only some features need (cluster_jewels, stat_translations, item_classes), or
+    None when absent or not part of the manifest's download (an export fetched before the
+    file was added)."""
     path = directory / f"{name}.json"
     if not path.is_file() or ("files" in manifest and name not in manifest["files"]):
         return None
@@ -151,6 +153,7 @@ def _parse(directory: Path) -> GameData:
     fossils = {fid: parse_fossil(fid, raw) for fid, raw in raw_fossils.items() if raw.get("name")}
     raw_clusters = _read_optional(directory, "cluster_jewels", manifest)
     raw_translations = _read_optional(directory, "stat_translations", manifest)
+    raw_classes = _read_optional(directory, "item_classes", manifest)
     downloaded = manifest.get("downloaded_at")
     return GameData(
         mods=mods,
@@ -163,6 +166,7 @@ def _parse(directory: Path) -> GameData:
         clusters=parse_clusters(raw_clusters) if raw_clusters else {},
         trade_stats=parse_trade_stats(raw_translations) if raw_translations else {},
         explicit_trade_ids=parse_explicit_trade_ids(raw_translations) if raw_translations else {},
+        influence_tags=None if raw_classes is None else parse_influence_tags(raw_classes),
     )
 
 

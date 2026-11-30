@@ -1,0 +1,64 @@
+{
+ "Staff": {
+  "category": "Staff",
+  "category_id": "Staff",
+  "name": "Staves",
+  "influence_tags": [
+   "staff_crusader",
+   "staff_elder",
+   "staff_basilisk",
+   "staff_eyrie",
+   "staff_shaper",
+   "staff_adjudicator"
+  ]
+ },
+ "Warstaff": {
+  "category": "Staff",
+  "category_id": "Staff",
+  "name": "Warstaves",
+  "influence_tags": [
+   "warstaff_crusader",
+   "warstaff_elder",
+   "warstaff_basilisk",
+   "warstaff_eyrie",
+   "warstaff_shaper",
+   "warstaff_adjudicator"
+  ]
+ },
+ "Ring": {
+  "category": "Ring",
+  "category_id": "Ring",
+  "name": "Rings",
+  "influence_tags": [
+   "ring_crusader",
+   "ring_elder",
+   "ring_basilisk",
+   "ring_eyrie",
+   "ring_shaper",
+   "ring_adjudicator"
+  ]
+ },
+ "Body Armour": {
+  "category": "Body Armour",
+  "category_id": "Body Armour",
+  "name": "Body Armours",
+  "influence_tags": [
+   "body_armour_crusader",
+   "body_armour_elder",
+   "body_armour_basilisk",
+   "body_armour_eyrie",
+   "body_armour_shaper",
+   "body_armour_adjudicator"
+  ]
+ },
+ "Jewel": {
+  "category": "Jewel",
+  "category_id": "Jewel",
+  "name": "Jewels"
+ },
+ "AbyssJewel": {
+  "category": "Abyss Jewel",
+  "category_id": "AbyssJewel",
+  "name": "Abyss Jewels"
+ }
+}

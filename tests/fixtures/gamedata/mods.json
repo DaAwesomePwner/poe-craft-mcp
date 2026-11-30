@@ -1648,5 +1648,294 @@
   ],
   "text": "1 Added Passive Skill is Essence Rush",
   "type": "AfflictionNotableEssenceRush"
+ },
+ "IncreasedManaTwoHandWeapon1": {
+  "adds_tags": [],
+  "domain": "item",
+  "generation_type": "prefix",
+  "generation_weights": [],
+  "grants_effects": [],
+  "groups": [
+   "IncreasedMana"
+  ],
+  "implicit_tags": [
+   "resource",
+   "mana"
+  ],
+  "is_essence_only": false,
+  "name": "Beryl",
+  "required_level": 1,
+  "spawn_weights": [
+   {
+    "tag": "staff",
+    "weight": 1000
+   },
+   {
+    "tag": "default",
+    "weight": 0
+   }
+  ],
+  "stats": [
+   {
+    "id": "base_maximum_mana",
+    "max": 49,
+    "min": 40
+   }
+  ],
+  "text": "+(40-49) to maximum Mana",
+  "type": "IncreasedMana"
+ },
+ "WeaponSocketedAttacksDamageFinalTwoHandUber1": {
+  "adds_tags": [
+   "has_attack_mod"
+  ],
+  "domain": "item",
+  "generation_type": "prefix",
+  "generation_weights": [
+   {
+    "tag": "attack_dagger",
+    "weight": 100
+   },
+   {
+    "tag": "dagger",
+    "weight": 50
+   },
+   {
+    "tag": "warstaff",
+    "weight": 100
+   },
+   {
+    "tag": "staff",
+    "weight": 50
+   },
+   {
+    "tag": "sceptre",
+    "weight": 50
+   },
+   {
+    "tag": "wand_can_roll_caster_modifiers",
+    "weight": 50
+   },
+   {
+    "tag": "default",
+    "weight": 100
+   }
+  ],
+  "grants_effects": [
+   {
+    "granted_effect_id": "DelveModSocketedAttackDamageFinal2h",
+    "level": 1
+   }
+  ],
+  "groups": [
+   "SocketedAttacksDamageFinal"
+  ],
+  "implicit_tags": [
+   "skill",
+   "influence_mod",
+   "damage",
+   "attack",
+   "gem"
+  ],
+  "is_essence_only": false,
+  "name": "The Shaper's",
+  "required_level": 83,
+  "spawn_weights": [
+   {
+    "tag": "2h_sword_shaper",
+    "weight": 500
+   },
+   {
+    "tag": "2h_axe_shaper",
+    "weight": 500
+   },
+   {
+    "tag": "2h_mace_shaper",
+    "weight": 500
+   },
+   {
+    "tag": "bow_shaper",
+    "weight": 500
+   },
+   {
+    "tag": "staff_shaper",
+    "weight": 500
+   },
+   {
+    "tag": "warstaff_shaper",
+    "weight": 500
+   },
+   {
+    "tag": "default",
+    "weight": 0
+   }
+  ],
+  "stats": [
+   {
+    "id": "local_display_socketed_attack_damage_+%_final",
+    "max": 20,
+    "min": 20
+   }
+  ],
+  "text": "Socketed Skills deal 20% more Attack Damage",
+  "type": "SocketedAttacksDamageFinal"
+ },
+ "SupportedByEnduranceChargeOnStunWeaponUber1": {
+  "adds_tags": [],
+  "domain": "item",
+  "generation_type": "prefix",
+  "generation_weights": [],
+  "grants_effects": [
+   {
+    "granted_effect_id": "SupportEnduranceChargeOnMeleeStun",
+    "level": 10
+   }
+  ],
+  "groups": [
+   "WeaponSupportUber"
+  ],
+  "implicit_tags": [
+   "support",
+   "influence_mod",
+   "gem"
+  ],
+  "is_essence_only": false,
+  "name": "The Elder's",
+  "required_level": 68,
+  "spawn_weights": [
+   {
+    "tag": "grants_2h_support",
+    "weight": 0
+   },
+   {
+    "tag": "2h_sword_elder",
+    "weight": 400
+   },
+   {
+    "tag": "2h_axe_elder",
+    "weight": 400
+   },
+   {
+    "tag": "2h_mace_elder",
+    "weight": 400
+   },
+   {
+    "tag": "staff_elder",
+    "weight": 400
+   },
+   {
+    "tag": "warstaff_elder",
+    "weight": 400
+   },
+   {
+    "tag": "default",
+    "weight": 0
+   }
+  ],
+  "stats": [
+   {
+    "id": "local_display_socketed_gems_supported_by_level_x_endurance_charge_on_stun",
+    "max": 0,
+    "min": 0
+   }
+  ],
+  "text": "Socketed Gems are Supported by Level 10 [SupportEnduranceChargeOnMeleeStun::10|Endurance Charge on Melee Stun Support]",
+  "type": "SupportedByEnduranceChargeOnStunWeapon"
+ },
+ "SpellDamagePer10StrengthUber1": {
+  "adds_tags": [
+   "has_caster_mod"
+  ],
+  "domain": "item",
+  "generation_type": "prefix",
+  "generation_weights": [],
+  "grants_effects": [],
+  "groups": [
+   "SpellDamagePerStrength"
+  ],
+  "implicit_tags": [
+   "caster_damage",
+   "influence_mod",
+   "damage",
+   "caster"
+  ],
+  "is_essence_only": false,
+  "name": "The Elder's",
+  "required_level": 68,
+  "spawn_weights": [
+   {
+    "tag": "attack_staff",
+    "weight": 0
+   },
+   {
+    "tag": "staff_elder",
+    "weight": 400
+   },
+   {
+    "tag": "default",
+    "weight": 0
+   }
+  ],
+  "stats": [
+   {
+    "id": "spell_damage_+%_per_10_strength",
+    "max": 1,
+    "min": 1
+   }
+  ],
+  "text": "1% increased Spell Damage per 10 Strength",
+  "type": "SpellDamagePer10Strength"
+ },
+ "MaximumEnduranceChargeUber1": {
+  "adds_tags": [],
+  "domain": "item",
+  "generation_type": "suffix",
+  "generation_weights": [],
+  "grants_effects": [],
+  "groups": [
+   "MaximumEnduranceCharges"
+  ],
+  "implicit_tags": [
+   "endurance_charge",
+   "influence_mod"
+  ],
+  "is_essence_only": false,
+  "name": "of Shaping",
+  "required_level": 84,
+  "spawn_weights": [
+   {
+    "tag": "2h_mace_shaper",
+    "weight": 1000
+   },
+   {
+    "tag": "2h_sword_shaper",
+    "weight": 1000
+   },
+   {
+    "tag": "2h_axe_shaper",
+    "weight": 1000
+   },
+   {
+    "tag": "staff_shaper",
+    "weight": 1000
+   },
+   {
+    "tag": "warstaff_shaper",
+    "weight": 1000
+   },
+   {
+    "tag": "default",
+    "weight": 0
+   }
+  ],
+  "stats": [
+   {
+    "id": "max_endurance_charges",
+    "max": 1,
+    "min": 1
+   }
+  ],
+  "text": "+1 to Maximum Endurance Charges",
+  "type": "MaximumEnduranceCharges"
  }
 }

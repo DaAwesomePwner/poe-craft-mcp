@@ -16,9 +16,9 @@ GENERAL_ASSUMPTIONS = (
     "of item generation, not a rule published by GGG",
     "Spawn weight is the first entry in the mod's spawn_weights whose tag the base has, times the "
     "first matching generation_weights entry / 100 when the mod has one",
-    "Only the base's own tags are used, plus a cluster jewel's enchant tag and, for 'regal', the "
-    "tags existing_mods add: influence, tags added by mods rolled in the same step (adds_tags), "
-    "bench crafts and metamods are ignored",
+    "Only the base's own tags are used, plus the influence tags of `influences`, a cluster "
+    "jewel's enchant tag and, for 'regal'/'exalt', the tags existing_mods add: tags added by "
+    "mods rolled in the same step (adds_tags), bench crafts and metamods are ignored",
     "Chance is per currency use for at least one of target_mods; mod tiers/values beyond the ids "
     "given are not considered",
 )
@@ -90,4 +90,6 @@ def expected_materials(kind: str, label: str, p: float | None, augs: float) -> d
         return {"alteration": round(1 / p, 4), "augmentation": round(augs / p, 4)}
     if kind == "regal":
         return {"regal": round(1 / p, 4)}
+    if kind == "exalt":
+        return {"exalted": round(1 / p, 4)}
     return None

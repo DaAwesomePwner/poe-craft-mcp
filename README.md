@@ -71,7 +71,9 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
    ```
 
    This writes `data/gamedata/` from the RePoE fork export. Rerun it after a patch. The
-   previous export is kept as `data/gamedata.previous`.
+   previous export is kept as `data/gamedata.previous`. Exports fetched before
+   `item_classes.json` was added still work, but `mod_odds` with `influences` asks you to
+   rerun the script.
 
 5. **Register the server with Claude.**
 
@@ -172,7 +174,7 @@ of attempts) still fits your budget.
 | `list_recipes(max_budget_div?, tags?, include_unverified?)` | Browse recipes; unverified are hidden by default | none |
 | `get_recipe(id)` | One full recipe with its warnings | none |
 | `price_trade_query(trade_url? \| query_json?, sample?)` | p10 / p25 / median in chaos of the cheapest instant-buyout listings of a trade search | trade site (cached 20 min, rate limited) |
-| `mod_odds(base, ilvl, target_mods, method)` | Chance per attempt for chaos, alt, essence or fossil crafting, from RePoE spawn weights, plus attempts for a 90% chance | none (needs game data) |
+| `mod_odds(base, ilvl, target_mods, method, existing_mods?, influences?, enchant?, passives?)` | Chance per attempt for chaos, alt, alt_aug, regal, exalt, essence or fossil crafting, from RePoE spawn weights, plus attempts for a 90% chance. `regal` and `exalt` add one mod to the magic or rare item in `existing_mods`; `influences` (up to two of Shaper, Elder, Crusader, Hunter, Redeemer, Warlord) lets influenced mods roll | none (needs game data) |
 | `cluster_combo_survey(base, passives, ilvl, min_value_div=1, ...)` | Ranks the current, searchable enchants of a Medium or Large Cluster Jewel by the chance per attempt of landing a notable pair that looks worth at least `min_value_div` divines, then by how many such pairs there are. Discovery searches only, so values are provisional; see [Finding sellable cluster combos](#finding-sellable-cluster-combos) | poe.ninja and trade, 2 searches per enchant (cached 20 min; call again to continue) |
 | `cluster_combos(base, enchant, passives, ilvl, min_value_div=1, ...)` | For one enchant: confirms candidate notable pairs worth at least `min_value_div` divines with exact instant-buyout searches (up to `max_pair_searches` live searches per call; call again for the rest), then, for the pairs confirmed so far, the chance, expected value, cost and profit per attempt and per hour of Alteration/Augmentation until a notable of a sellable pair shows, then Regal | poe.ninja and trade (needs game data) |
 | `evaluate_recipe(id, price_overrides?)` | Full cost / value / profit breakdown of one recipe, with every input's source and age | poe.ninja and trade |

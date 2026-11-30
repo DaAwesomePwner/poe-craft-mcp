@@ -108,6 +108,9 @@ class GameData:
     stat_translations.json is not in the export or maps nothing."""
     explicit_trade_ids: dict[str, tuple[str, ...]] = field(default_factory=dict)
     """Stat id -> every explicit trade stat id that can show it, ambiguous ones included."""
+    influence_tags: dict[str, tuple[str, ...]] | None = None
+    """Item class -> its influence tags (item_classes.json, e.g. 'staff_shaper'); empty for a
+    class that cannot be influenced. None when item_classes.json is not in the export."""
 
     @property
     def stale_warning(self) -> str | None:

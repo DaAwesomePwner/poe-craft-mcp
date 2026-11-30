@@ -1,8 +1,8 @@
-"""Exact maths for steps on magic items: Alteration+Augmentation cycles and Regal Orbs.
+"""Exact maths for one-more-affix steps: Alteration+Augmentation cycles, Regal and Exalted Orbs.
 
-Both reuse the sequential-draw model in `draws`: an alt_aug cycle hits exactly when a 2-affix
-Alteration would (the Augmentation draws like the Alteration's second affix), and a Regal is one
-more draw on top of the existing mods.
+All reuse the sequential-draw model in `draws`: an alt_aug cycle hits exactly when a 2-affix
+Alteration would (the Augmentation draws like the Alteration's second affix), and a Regal or
+Exalted Orb is one more draw on top of the existing mods.
 """
 
 from __future__ import annotations
@@ -11,7 +11,9 @@ from collections.abc import Sequence
 from dataclasses import replace
 
 from poe_craft_mcp.gamedata.draws import MAGIC, Candidate, CountModel, Start
-from poe_craft_mcp.gamedata.models import AFFIX_TYPES, BaseItem, GameDataError, ModDef
+from poe_craft_mcp.gamedata.influence import needed_influences
+from poe_craft_mcp.gamedata.method import ADD_ONE_KINDS, CraftSetup
+from poe_craft_mcp.gamedata.models import AFFIX_TYPES, BaseItem, GameData, GameDataError, ModDef
 
 ONE_AFFIX_SHARE = dict(MAGIC.counts)[1]
 """Share of Alterations that give a single affix (assumed 1/2, see MAGIC_COUNT)."""
@@ -42,12 +44,14 @@ def augs_per_cycle(candidates: Sequence[Candidate]) -> float:
 
 
 def check_existing(
-    item: BaseItem, existing: Sequence[ModDef], magic: CountModel, rare: CountModel
+    data: GameData, item: BaseItem, existing: Sequence[ModDef], setup: CraftSetup
 ) -> list[str]:
-    """Validate a magic item's mods before a Regal; returns warnings."""
+    """Validate the mods on the item a Regal or Exalted Orb upgrades; returns warnings."""
+    regal = setup.kind == "regal"
     if not existing:
+        rarity = "magic" if regal else "rare"
         raise GameDataError(
-            "method 'regal' needs existing_mods: the mod ids already on the magic item"
+            f"method {setup.label!r} needs existing_mods: the mod ids already on the {rarity} item"
         )
     warnings: list[str] = []
     for mod in existing:
@@ -60,16 +64,57 @@ def check_existing(
                 f"existing mod {mod.id} has domain {mod.domain!r}; {item.name} rolls "
                 f"{item.domain!r} mods"
             )
+        needed = needed_influences(data, mod, item)
+        if needed:
+            warnings.append(
+                f"existing mod {mod.id} has spawn weight 0 on this {item.name}; it needs "
+                f"influence {' or '.join(needed)}, which `influences` does not list"
+            )
     groups = [g for m in existing for g in m.groups]
     if len(groups) != len(set(groups)):
         raise GameDataError("existing_mods share a mod group, which one item cannot hold")
-    for side, limit in (("prefix", magic.max_prefix), ("suffix", magic.max_suffix)):
-        count = sum(m.generation_type == side for m in existing)
-        if count > limit:
-            raise GameDataError(
-                f"a magic item holds at most {limit} {side}(es); existing_mods has {count}"
-            )
+    counts = {side: sum(m.generation_type == side for m in existing) for side in AFFIX_TYPES}
+    rare = setup.model
+    if regal:
+        for side, limit in (("prefix", MAGIC.max_prefix), ("suffix", MAGIC.max_suffix)):
+            if counts[side] > limit:
+                raise GameDataError(
+                    f"a magic item holds at most {limit} {side}(es); existing_mods has "
+                    f"{counts[side]}"
+                )
     for side, limit in (("prefix", rare.max_prefix), ("suffix", rare.max_suffix)):
-        if sum(m.generation_type == side for m in existing) > limit:
+        if counts[side] > limit:
             raise GameDataError(f"existing_mods exceed {item.name}'s {side} limit of {limit}")
+    if counts["prefix"] >= rare.max_prefix and counts["suffix"] >= rare.max_suffix:
+        raise GameDataError(
+            f"existing_mods fill every affix slot of {item.name} ({rare.max_prefix} prefixes, "
+            f"{rare.max_suffix} suffixes); {setup.label!r} cannot add a mod"
+        )
     return warnings
+
+
+def apply_existing(
+    data: GameData,
+    item: BaseItem,
+    targets: Sequence[ModDef],
+    existing: Sequence[ModDef],
+    setup: CraftSetup,
+) -> tuple[BaseItem, list[ModDef], list[ModDef], list[str]]:
+    """For 'regal'/'exalt': check existing_mods, add the tags they add to the item and drop
+    targets already on it. Returns (item, targets, existing, warnings)."""
+    if setup.kind not in ADD_ONE_KINDS:
+        ignored = ["existing_mods ignored: only the 'regal' and 'exalt' methods use them"]
+        return item, list(targets), [], ignored if existing else []
+    warnings = check_existing(data, item, existing, setup)
+    item = replace(item, tags=item.tags | {t for m in existing for t in m.adds_tags})
+    present = {m.id for m in existing}
+    remaining = [m for m in targets if m.id not in present]
+    if not remaining:
+        raise GameDataError(
+            "every target is already among existing_mods; list the mods the "
+            f"{setup.label!r} must add"
+        )
+    if len(remaining) < len(targets):
+        skipped = ", ".join(m.id for m in targets if m.id in present)
+        warnings.append(f"target(s) already among existing_mods, not counted: {skipped}")
+    return item, remaining, list(existing), warnings

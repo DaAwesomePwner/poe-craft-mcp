@@ -42,21 +42,33 @@ def register(server: MCPServer, ctx: AppContext) -> None:
         enchant: str | None = None,
         passives: int | None = None,
         existing_mods: list[str] | None = None,
+        influences: list[str] | None = None,
     ) -> dict[str, Any]:
         """Chance per attempt of rolling at least one of `target_mods` (mods.json ids such as
         'IncreasedLife7') on `base` (base type name, e.g. 'Vaal Regalia') at item level `ilvl`.
         `method`: 'chaos', 'alt', 'alt_aug' (Alteration, plus an Augmentation when it gave one
         non-target affix and the open side can still roll a target; augmentations per success
         are counted under that rule), 'regal' (adds one mod to the magic item whose mods are
-        `existing_mods`: every mod on it, e.g. the notable and its second affix),
+        `existing_mods`: every mod on it, e.g. the notable and its second affix), 'exalt'
+        (Exalted Orb: adds one mod to the rare whose mods are `existing_mods`; mod groups on it
+        are blocked and each side is capped at 3, or 2 on jewels),
         'essence:<essence name>' or 'fossil:<fossil>[,<fossil>...]'.
+        `influences`: up to two of Shaper, Elder, Crusader, Hunter, Redeemer, Warlord
+        (case-insensitive) for an influenced base; their item-class tags (e.g. staff_shaper)
+        let influenced mods roll and are reported under `influences`.
         Cluster jewels (Small/Medium/Large Cluster Jewel) need `enchant`: the 'Added Small
         Passive Skills grant' enchant by name or id, e.g. 'Chaos Damage over Time' or
         'Minion Life'; `passives` (added passive count) is optional.
         Returns chance_per_attempt, expected_attempts, n90 (attempts for a 90% chance),
-        expected_materials (alteration/augmentation/regal per success), the resolved enchant,
-        the weight table used, assumptions, export_version and warnings."""
-        options = {"enchant": enchant, "passives": passives, "existing_mods": existing_mods}
+        expected_materials (alteration/augmentation/regal/exalted per success), the resolved
+        enchant, the influence names and tags used, the weight table used, assumptions,
+        export_version and warnings."""
+        options = {
+            "enchant": enchant,
+            "passives": passives,
+            "existing_mods": existing_mods,
+            "influences": influences,
+        }
         try:
             data = await asyncio.to_thread(get_gamedata, ctx)
             result = await asyncio.to_thread(

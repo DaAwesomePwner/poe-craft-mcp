@@ -154,5 +154,43 @@
    "dds_file": "Art/2DItems/Jewels/NewGemBase3.dds",
    "id": "ClusterJewelLarge"
   }
+ },
+ "Metadata/Items/Weapons/TwoHandWeapons/Staves/Staff15": {
+  "domain": "item",
+  "drop_level": 62,
+  "implicits": [
+   "StaffSpellBlockPercent3"
+  ],
+  "inventory_height": 4,
+  "inventory_width": 2,
+  "inherits_from": "Metadata/Items/Weapons/TwoHandWeapons/Staves/AbstractStaff",
+  "item_class": "Staff",
+  "name": "Lathi",
+  "properties": {
+   "attack_time": 769,
+   "critical_strike_chance": 750,
+   "physical_damage_max": 120,
+   "physical_damage_min": 72,
+   "range": 13
+  },
+  "release_state": "released",
+  "tags": [
+   "top_tier_base_item_type",
+   "staff",
+   "two_hand_weapon",
+   "twohand",
+   "weapon",
+   "default"
+  ],
+  "visual_identity": {
+   "dds_file": "Art/2DItems/Weapons/TwoHandWeapons/Staves/Staff3.dds",
+   "id": "Staff3"
+  },
+  "requirements": {
+   "dexterity": 0,
+   "intelligence": 113,
+   "level": 62,
+   "strength": 113
+  }
  }
 }
