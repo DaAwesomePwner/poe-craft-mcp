@@ -54,7 +54,7 @@ def check_existing(
     if existing is None or (regal and not existing):
         detail = "the mod ids already on the magic item"
         if not regal:
-            detail = "the mod ids already on the rare item, or [] for a rare with no explicit affixes"
+            detail = "the mod ids already on the rare item, or [] for a rare with no explicit mods"
         raise GameDataError(f"method {setup.label!r} needs existing_mods: {detail}")
     warnings: list[str] = []
     for mod in existing:
