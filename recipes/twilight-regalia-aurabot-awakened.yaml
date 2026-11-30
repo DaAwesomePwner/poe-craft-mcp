@@ -1,0 +1,130 @@
+# Unverified starter recipe, drafted 2026-11-30 from live Covens trade data; odds from the RePoE 3.30.0.4.3 export. NOT verified in game.
+id: twilight-regalia-aurabot-awakened
+name: Redeemer/Shaper Twilight Regalia, Non-Curse Aura effect + 1 to Level of Socketed Skill Gems (two alt-aug bases, Awakener's Orb)
+tags: [awakener, alt, body-armour, influence, starter, build-demand]
+status: unverified
+verified_patch: null
+sources:
+  - "https://www.poewiki.net/wiki/Twilight_Regalia"
+  - "https://www.poewiki.net/wiki/Awakener%27s_Orb"
+  # Base: a non-unique Twilight Regalia, item level 86+, Redeemer only, instant buyout.
+  - "https://www.pathofexile.com/trade/search/Covens/H4sIAAAAAAAAA32OzY7CMAyEXwX5zHm14jHQ3pE3daklJyn-AVWId9-0J5C68SU_882Mn2COHganJ9TZuRY4gVEKxV8heB3Bl5na38-Dha-TH850RWGEI4wsTrpZV-jy9n67Kir78pFfaonCt2j5r9aQ2dI_Zpa7rGfm5vv-arBNOJNe2Cl_ZI4otu1LMnT1pGHYR5QGoryHuMZGTFG8G_FAlapDhxgVk0er6jC2FJ_I2LpUqqoxOw37cmbVqvvqOn9UHyIRAwIAAA"
+  # Second base: the same search with Shaper only.
+  - "https://www.pathofexile.com/trade/search/Covens/H4sIAAAAAAAAA32OzY7CMAyEXwX5zHm14jHQ3pE3daklJyn-AVWId9-0J5C68SU_882Mn2COHganJ9TZuRY4gVEKxV8heB3Bl5na38-Dha-TH850RWGEI4wsTrpZV-jy9n67Kir78pFfaonCt2j5r9aQ2dI_Zpa7rGfm5vv-arBNOJNe2Cl_ZLrGti7JsCePKLbpScOwjygNRLmLTFG8CzxQperQIUbF5NG6OowtxScyti6VqmrMTsO-nFm16r66zh_5Be9MAwIAAA"
+  # Sale: a Twilight Regalia with both mods, any roll, not corrupted or mirrored, instant buyout.
+  - "https://www.pathofexile.com/trade/search/Covens/H4sIAAAAAAAAA21PSwqDMBC9Spm1FBVLrMco3RWRNI52IJqQjLQlePdGS8GCs3rzfvACeJY8eagCGMtkRqjAo5qcvGuEOQF-W4zc9Uma-gcfLthLTRKSNRmDt_DzyLGNdEea0X0FaiONL6tJER-XQJOVZZqKrMjL2L7rOOWFOAtRZDDXc70pDDCQV83m30BlnJssY_s3pZParzMGcs64fXW5D5u7UE8JAQAA"
+requires: []
+budget_div: 2
+base:
+  # Non-unique Twilight Regalia, item level 86+, Redeemer and no other influence, not
+  # fractured, synthesised, corrupted or mirrored, any other rarity (instant buyout only).
+  trade_url: "https://www.pathofexile.com/trade/search/Covens/H4sIAAAAAAAAA32OzY7CMAyEXwX5zHm14jHQ3pE3daklJyn-AVWId9-0J5C68SU_882Mn2COHganJ9TZuRY4gVEKxV8heB3Bl5na38-Dha-TH850RWGEI4wsTrpZV-jy9n67Kir78pFfaonCt2j5r9aQ2dI_Zpa7rGfm5vv-arBNOJNe2Cl_ZI4otu1LMnT1pGHYR5QGoryHuMZGTFG8G_FAlapDhxgVk0er6jC2FJ_I2LpUqqoxOw37cmbVqvvqOn9UHyIRAwIAAA"
+steps:
+  - action: make_redeemer_magic
+    materials:
+      # Scour a rare or magic listing to white, then make it magic.
+      - { source: ninja, category: Currency, name: "Orb of Scouring", qty: 1 }
+      - { source: ninja, category: Currency, name: "Orb of Transmutation", qty: 1 }
+  - action: alt_aug_redeemer
+    materials:
+      - { source: ninja, category: Currency, name: "Orb of Alteration", qty: 1 }
+      # Augmentations per cycle: only after a lone prefix that is not influenced (see notes).
+      - { source: ninja, category: Currency, name: "Orb of Augmentation", qty: 0.24361 }
+    repeat_until: "the magic Redeemer Twilight Regalia has increased effect of Non-Curse Auras (either tier) and no influenced prefix"
+    # Usable roll (target suffix, no influenced prefix), derived in the notes; mod_odds alone
+    # gives 0.00807103 for "target present", which also counts unusable rolls.
+    p_success: { p_source: user, value: 0.00785495 }
+  - action: make_shaper_magic
+    materials:
+      # Non-unique Twilight Regalia, item level 86+, Shaper and no other influence, not
+      # fractured, synthesised, corrupted or mirrored, any other rarity (instant buyout only).
+      - source: trade
+        label: "Shaper Twilight Regalia (ilvl 86)"
+        qty: 1
+        trade_url: "https://www.pathofexile.com/trade/search/Covens/H4sIAAAAAAAAA32OzY7CMAyEXwX5zHm14jHQ3pE3daklJyn-AVWId9-0J5C68SU_882Mn2COHganJ9TZuRY4gVEKxV8heB3Bl5na38-Dha-TH850RWGEI4wsTrpZV-jy9n67Kir78pFfaonCt2j5r9aQ2dI_Zpa7rGfm5vv-arBNOJNe2Cl_ZLrGti7JsCePKLbpScOwjygNRLmLTFG8CzxQperQIUbF5NG6OowtxScyti6VqmrMTsO-nFm16r66zh_5Be9MAwIAAA"
+      - { source: ninja, category: Currency, name: "Orb of Scouring", qty: 1 }
+      - { source: ninja, category: Currency, name: "Orb of Transmutation", qty: 1 }
+  - action: alt_aug_shaper
+    materials:
+      - { source: ninja, category: Currency, name: "Orb of Alteration", qty: 1 }
+      # Augmentations per cycle: only after a lone suffix that is not influenced (see notes).
+      - { source: ninja, category: Currency, name: "Orb of Augmentation", qty: 0.224884 }
+    repeat_until: "the magic Shaper Twilight Regalia has +1 to Level of Socketed Skill Gems and no influenced suffix"
+    # Usable roll, derived in the notes; mod_odds alone gives 0.00625 for "target present".
+    p_success: { p_source: user, value: 0.00573208 }
+  - action: awaken
+    materials:
+      - { source: ninja, category: Currency, name: "Awakener's Orb", qty: 1 }
+outcomes:
+  - name: "Twilight Regalia with Non-Curse Aura effect + 1 to Level of Socketed Skill Gems"
+    probability: 1
+    # Twilight Regalia, not corrupted or mirrored, with both mods at any roll, instant buyout.
+    trade_url: "https://www.pathofexile.com/trade/search/Covens/H4sIAAAAAAAAA21PSwqDMBC9Spm1FBVLrMco3RWRNI52IJqQjLQlePdGS8GCs3rzfvACeJY8eagCGMtkRqjAo5qcvGuEOQF-W4zc9Uma-gcfLthLTRKSNRmDt_DzyLGNdEea0X0FaiONL6tJER-XQJOVZZqKrMjL2L7rOOWFOAtRZDDXc70pDDCQV83m30BlnJssY_s3pZParzMGcs64fXW5D5u7UE8JAQAA"
+salvage:
+  # Not used: both alt-aug steps repeat until a usable roll and the Awakener's Orb keeps the
+  # one influenced mod of each item, so there is no failed attempt.
+  fixed_chaos: 0
+minutes: 25
+notes: >-
+  Unverified: drafted on 2026-11-30 from live Covens trade data (listing asks, not sales).
+  Check every step in game before relying on it. Who buys it: aurabot and aura-stacking
+  builds (support aurabots, Guardian/Necromancer aura stackers) want a body armour with
+  increased effect of Non-Curse Auras plus +1 to Level of Socketed Skill Gems, so the auras
+  socketed in it get both the level and the effect; Twilight Regalia is the energy-shield/ward
+  base those builds use. What you make: a rare Redeemer/Shaper Twilight Regalia with the
+  Redeemer suffix "(15-20)% / (21-25)% increased effect of Non-Curse Auras from your Skills"
+  (mods AuraEffectBodyInfluence1, ilvl 75, and AuraEffectBodyInfluence2, ilvl 80, one mod
+  group) and the Shaper prefix "+1 to Level of Socketed Skill Gems"
+  (LocalIncreaseSocketedActiveGemLevelUber1, ilvl 80). How it works: an Awakener's Orb destroys
+  one influenced item and puts one random influenced mod of each item on the other, which
+  becomes rare with both influences; so each magic base must hold exactly one influenced mod,
+  the one you want, and the two targets are in different mod groups so both survive. Steps.
+  (1) Buy a non-unique Redeemer Twilight Regalia of item level 86+ with no second influence (the
+  base search); if it is rare or magic, Orb of Scouring to white, then Orb of Transmutation to
+  magic. (2) Alteration and Augmentation until the aura effect suffix (either tier) appears with
+  no influenced prefix. Use an Augmentation only on a lone prefix that is not influenced; a lone
+  influenced prefix or a lone non-target suffix gets the next Alteration. If the suffix comes
+  with an influenced prefix, alterate again. Stop rule: stop at the first usable roll; the
+  lower tier (15-20%) still sells under the same search, though aurabot buyers pay more for
+  21-25%. (3) Buy a Shaper Twilight Regalia the same way (a trade material, because poe.ninja
+  has no reliable influenced Twilight Regalia row) and make it magic. (4) Alteration and
+  Augmentation until +1 to Level of Socketed Skill Gems appears with no influenced suffix, by
+  the same rules mirrored (Augmentation only on a lone non-influenced suffix). (5) Awakener's
+  Orb: the result is a rare Redeemer/Shaper Twilight Regalia with both mods and random other
+  mods; sell it. Why item level 86: the receiver can then roll the top tier of increased Energy
+  Shield, (101-110)% (LocalIncreasedEnergyShieldPercent8, ilvl 86), among the rerolled mods,
+  although ilvl 80 bases give slightly better usable odds (0.00893114 and 0.00639834 per
+  cycle). Why Shaper, not Warlord: Warlord also has +1 to Level of Socketed Skill Gems
+  (SocketedActiveGemLevelInfluence1), but at weight 250 against Shaper's 400 (usable chance
+  0.0037496 per cycle, not 0.00573208) and on 2026-11-30 Warlord ilvl 86 bases cost about 21 c
+  (53 listed) against about 9 c for Shaper (360 listed). How the odds are derived: the RePoE
+  3.30.0.4.3 weights for a Twilight Regalia at item level 86 with the base's influence tag
+  (body_armour_eyrie or body_armour_shaper) added, the pool mod_odds uses; "influenced" mods are
+  those that only roll with that tag. A cycle is usable when (a) the Alteration gives one affix
+  and it is the target, (b) it gives a lone non-influenced affix on the other side and the
+  Augmentation adds the target, or (c) it gives two affixes, the target and a non-influenced
+  one. Each affix is drawn in proportion to weight among the mods still allowed (other side, no
+  shared mod group), one or two affixes with equal chance, as in mod_odds. Summed over the pool
+  that gives 0.00785495 per cycle for the aura effect suffix (about 127 Alterations and 31
+  Augmentations per usable base) and 0.00573208 for the Shaper prefix (about 174 Alterations and
+  39 Augmentations). Augmentations per cycle are half the weight share of the non-influenced
+  affixes on the other side (0.24361 and 0.224884). These are user numbers because mod_odds
+  reports only "target present" (0.00807103 and 0.00625, which also count the target with an
+  influenced mod on the other side). Not modelled: the random rerolled mods (energy shield,
+  resistances, a further influenced mod); a 6-link (aurabots want one; Jeweller's and Fusing
+  Orbs or a bench 6-link are extra and not costed); quality and the base's energy shield roll;
+  bench finishing. The sale value is an upper bound: the sale search requires only the two
+  crafted mods and does not limit links, sockets or finishing, and the 3 listings it found on
+  2026-11-30 (about 100-150 divine asks) were not checked for links, good rerolled mods or bench
+  crafts. If they are 6-linked or finished pieces, a raw awakened craft (random mods, unlinked)
+  sells for less than the 114 divine V, possibly far less, so treat V as an upper bound. One way
+  to close the gap: the Awakener's Orb receiver keeps its sockets and links, so buy (or link) a
+  6-linked Redeemer base as the receiver; its extra cost is not in this recipe. Liquidity
+  warning: only those 3 instant-buyout listings exist, below the server's default min_listings,
+  so rank_crafts drops this as illiquid; the price is three asks, not a market. Make one at a
+  time and check the sale listings in game (links, energy shield, other mods) before each. Minutes (estimate):
+  about 300 Alterations and 70 Augmentations at about 3 s each (18 min), plus buying two bases,
+  the Awakener's Orb and listing (7 min). Verify in game: both mods' names, tiers and item
+  levels on a Twilight Regalia; that the aura effect mod is a Redeemer suffix and +1 socketed
+  skill gems a Shaper prefix; that the Awakener's Orb keeps both; and that the sale search shows
+  armours like yours.

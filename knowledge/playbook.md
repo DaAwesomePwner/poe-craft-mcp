@@ -102,7 +102,9 @@ them did not.
 - **Build popularity** (poe.ninja builds page) is a strong hint for demand, but poe.ninja says
   its builds API is internal and not for third-party use, so the tools don't fetch it. Ask the
   user to look at https://poe.ninja/poe1/builds/ (skills, items per slot), or reason from what
-  they tell you. Never scrape it. See "Demand" in [economics.md](economics.md).
+  they tell you. Never scrape it. A dated snapshot of what the popular builds buy, read from
+  the public page (not the API), is in [strategies/build-demand.md](strategies/build-demand.md).
+  See "Demand" in [economics.md](economics.md).
 
 ### 6. Rank and present
 

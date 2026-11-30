@@ -39,6 +39,7 @@ These questions work in this project. Claude follows the
 | [currency/advanced-tools.md](currency/advanced-tools.md) | Fracturing, veiled mods, Hinekora's Lock, Foulborn orbs, Gwennen's Take a Chance, omens |
 | [strategies/high-end-crafting.md](strategies/high-end-crafting.md) | Mirror-tier patterns step by step, order of operations, real examples |
 | [strategies/profit-crafts.md](strategies/profit-crafts.md) | A catalogue of crafts people make for profit, by budget, with what to price for each |
+| [strategies/build-demand.md](strategies/build-demand.md) | Which rares the popular 3.30 builds buy, the mods that make them valuable, and "buy the key mod, then finish" patterns |
 | [sources.md](sources.md) | Where each part came from, and how sure we are |
 
 ## Quick answers to common mix-ups
