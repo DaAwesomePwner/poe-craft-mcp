@@ -115,11 +115,10 @@ async def test_rank_hides_unverified_by_default(
     assert first["profit_per_hour"] == pytest.approx(135) and first["c90"] == pytest.approx(2.5)
     life = data["items"][2]
     assert life["profit"] == pytest.approx(0.7514)
-    lines = life["breakdown"]
-    assert lines["steps"][0]["expected_attempts"] == 2 and lines["steps"][0]["n90"] == 4
-    assert [m["expected_qty"] for m in lines["materials"]] == [2, 2]
-    assert [o["contribution"] for o in lines["outcomes"]] == pytest.approx([4.275, 0.1])
-    assert life["inputs"] and life["warnings"] == [] and life["rankable"] is True
+    assert "breakdown" not in life and "detail" in life
+    assert {i["name"] for i in life["inputs"]}
+    assert all(set(i["source"]) == {"name", "age_seconds", "stale"} for i in life["inputs"])
+    assert life["warnings"] == [] and life["rankable"] is True
     assert "1 recipe hidden as unverified" in data["note"]
     with_unverified = await rank(ctx, budget_div=1, include_unverified=True)
     assert ids(with_unverified) == ["unverified-bow", *VERIFIED_ORDER]

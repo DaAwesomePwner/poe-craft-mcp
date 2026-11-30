@@ -5,7 +5,7 @@ from __future__ import annotations
 import dataclasses
 from typing import Any
 
-from poe_craft_mcp.engine.profit import to_divine
+from poe_craft_mcp.engine.profit import expected_attempts, to_divine
 from poe_craft_mcp.engine.types import Source
 from poe_craft_mcp.envelope import source
 from poe_craft_mcp.services.evaluate import Evaluation
@@ -69,8 +69,64 @@ def full_report(ev: Evaluation, chaos_per_divine: float | None) -> dict[str, Any
     }
 
 
-def collect_sources(evaluations: list[Evaluation], *extra: Source) -> list[Source]:
-    """Envelope sources of every input, deduplicated by (name, url)."""
+RANK_DETAIL = (
+    "Compact view: call evaluate_recipe(id) for the full breakdown, every input with its "
+    "source URL and age, and the step odds with their weights and assumptions."
+)
+
+
+def compact_inputs(ev: Evaluation) -> list[dict[str, Any]]:
+    """Each priced input without URLs or search ids: name, kind, chaos, status, source age."""
+    return [
+        {
+            "name": i.name,
+            "kind": i.kind,
+            "chaos": i.chaos,
+            "status": i.status,
+            "source": {
+                "name": i.source["name"],
+                "age_seconds": None if i.age_seconds is None else round(i.age_seconds, 1),
+                "stale": i.stale,
+            },
+        }
+        for i in ev.inputs
+    ]
+
+
+def compact_odds(ev: Evaluation) -> list[dict[str, Any]]:
+    """Per repeated step: success chance, where it comes from and the expected attempts."""
+    out: list[dict[str, Any]] = []
+    for c in ev.chances:
+        row: dict[str, Any] = {"step": c.step, "p_success": c.p, "p_source": c.source["name"]}
+        if c.details and c.details.get("method"):
+            row["method"] = c.details["method"]
+        if c.p is not None:
+            row["expected_attempts"] = expected_attempts(c.p)
+        if c.error:
+            row["error"] = c.error
+        out.append(row)
+    return out
+
+
+def compact_report(ev: Evaluation, chaos_per_divine: float | None) -> dict[str, Any]:
+    """`full_report` without the breakdown, URLs and weight tables, for rankings."""
+    b = ev.breakdown
+    return {
+        **summary(ev, chaos_per_divine),
+        "chaos_per_divine": chaos_per_divine,
+        "undercut": b.undercut if b else None,
+        "inputs": compact_inputs(ev),
+        "odds": compact_odds(ev),
+        "warnings": ev.warnings,
+        "detail": RANK_DETAIL,
+    }
+
+
+def collect_sources(
+    evaluations: list[Evaluation], *extra: Source, by_url: bool = False
+) -> list[Source]:
+    """Envelope sources of every input, deduplicated by (name, url); with `by_url`, by url
+    alone (sources without one by name), keeping the freshest age."""
     seen: dict[tuple[str, str | None], Source] = {}
     candidates: list[Source] = [KB_SOURCE, *extra]
     for ev in evaluations:
@@ -78,5 +134,15 @@ def collect_sources(evaluations: list[Evaluation], *extra: Source) -> list[Sourc
             candidates += i.sources or ([i.source] if i.status == "ok" else [])
         candidates += [c.source for c in ev.chances if c.p is not None]
     for s in candidates:
-        seen.setdefault((s["name"], s.get("url")), s)
+        url = s.get("url")
+        key = (url, None) if by_url and url else (s["name"], url)
+        kept = seen.get(key)
+        if kept is None or by_url and _fresher(s, kept):
+            seen[key] = s
     return list(seen.values())
+
+
+def _fresher(a: Source, b: Source) -> bool:
+    return a.get("age_seconds") is not None and (
+        b.get("age_seconds") is None or a["age_seconds"] < b["age_seconds"]
+    )

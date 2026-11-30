@@ -12,7 +12,7 @@ from poe_craft_mcp.engine.rank import RISKS, rank
 from poe_craft_mcp.engine.types import Source
 from poe_craft_mcp.http.fetch import FetchError
 from poe_craft_mcp.recipes.loader import RecipeStore
-from poe_craft_mcp.services.craft_report import collect_sources, full_report
+from poe_craft_mcp.services.craft_report import collect_sources, compact_report
 from poe_craft_mcp.services.evaluate import Evaluation, evaluate_recipe
 from poe_craft_mcp.services.recipe_inputs import Pricer, TimeBudgetSpent
 
@@ -45,7 +45,7 @@ def check_request(req: RankRequest) -> None:
 
 
 def _item(ev: Evaluation, flags: tuple[str, ...], per_divine: float) -> dict[str, Any]:
-    return {**full_report(ev, per_divine), "flags": list(flags)}
+    return {**compact_report(ev, per_divine), "flags": list(flags)}
 
 
 def _note(store: RecipeStore, candidates: int, hidden: int, items: int, note: str | None) -> str:
@@ -122,4 +122,4 @@ async def rank_recipes(
     note = _note(store, len(listing.recipes), listing.hidden_unverified, len(items), result.note)
     if note:
         payload["note"] = note
-    return payload, collect_sources(seen, *currency.sources())
+    return payload, collect_sources(seen, *currency.sources(), by_url=True)
