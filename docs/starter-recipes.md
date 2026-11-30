@@ -323,7 +323,7 @@ Read this before acting on it:
   div when you roll the bases yourself (about 660 Alterations) and about 5.9 div when you buy
   them. Pre-rolled magic bases are also scarce: often 1 to 10 listings.
 - **Buying the finished pair and adding the bench mod** is the best fit for "buy the base with
-  the right mods". It is a flip: thin on the buy side (9 listings) and just under 10 div.
+  the right mods". It is a flip: thin on the buy side (9 listings) and about 9 div profit.
 - **Merging two bought helmets doesn't pay**: the pair sells for about what the two bases cost.
 - **The aurabot chest** shows about 111 div on paper, but its sale price is 3 asks of 100-150
   div that may be 6-linked or finished. Treat it as an upper bound.
