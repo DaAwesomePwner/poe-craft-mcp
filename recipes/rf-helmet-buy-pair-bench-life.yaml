@@ -24,8 +24,9 @@ base:
 steps:
   - action: bench_life_prefix
     materials:
-      # Niko bench "+(56-70) to maximum Life" (EinharMasterIncreasedLife4, bench tier 4): 4 Regal Orb.
-      - { source: ninja, category: Currency, name: "Regal Orb", qty: 4 }
+      # Niko bench "+(56-70) to maximum Life" (EinharMasterIncreasedLife4, bench tier 4): 4 Orb of Alchemy
+      # (CurrencyUpgradeToRare in the bench data).
+      - { source: ninja, category: Currency, name: "Orb of Alchemy", qty: 4 }
       # "Remove Crafted Mods" bench option (1 Orb of Scouring): costed on every attempt as an upper
       # bound, because the buy search cannot exclude helmets that carry another crafted mod.
       - { source: ninja, category: Currency, name: "Orb of Scouring", qty: 1 }
@@ -57,10 +58,10 @@ notes: >-
   strip the influenced mods). The trade site's "# Crafted Modifiers" pseudo filter set to a
   maximum of 0 returned no listings at all on 2026-11-30 (probably it does not match items with
   none), so it is not used; the Orb of Scouring is costed on every attempt instead, an upper
-  bound that costs under 1 chaos.
+  bound.
   Listings of this kind are what builders skip because the life prefix is missing. (2) At the crafting bench
   (Niko) craft the life prefix "+(56-70) to maximum Life" (EinharMasterIncreasedLife4, bench tier
-  4): 4 Regal Orb per the 3.30 RePoE bench data. It uses the open prefix and the roll is uniform
+  4): 4 Orbs of Alchemy per the 3.30 RePoE bench data. It uses the open prefix and the roll is uniform
   between 56 and 70, so the sale is priced at the +56 or more threshold, the bench minimum, not
   at the dearer +70 listings (about 27 divine at the 25th percentile on 2026-11-30, 46 listed).
   A bench roll under the average sells under the median of those listings: the price used is the
