@@ -70,8 +70,10 @@ async def rank_recipes(
 ) -> tuple[dict[str, Any], list[Source], float | None]:
     """Rank crafts by profit per hour; returns (payload, envelope sources, data age).
     Sources cover the divine rate and the returned items only (excluded recipes keep just their
-    reason, which bounds the response), deduplicated by URL; the data age is the oldest age
-    among them, not the age of the freshest duplicate. Raises ValueError for bad arguments or
+    reason, which bounds the response), deduplicated by URL. The data age is the oldest age
+    over the divine rate and every recipe evaluated, returned or excluded (by `rank` or by
+    blockers), since an exclusion also rests on its prices; recipes skipped by the time
+    budget have no evaluation and are left out. Raises ValueError for bad arguments or
     when the divine rate (needed for the budget) is unavailable."""
     check_request(req)
     try:
@@ -85,6 +87,7 @@ async def rank_recipes(
     undercut = ctx.config.undercut_pct / 100
     excluded: list[dict[str, str]] = []
     evaluated: dict[str, Evaluation] = {}
+    seen: list[Evaluation] = []
     for recipe in sorted(listing.recipes, key=lambda r: r.id):
         try:
             ev = await evaluate_recipe(ctx, recipe, pricer, undercut)
@@ -92,6 +95,7 @@ async def rank_recipes(
             reason = f"time budget: trade lookups stopped after {TIME_BUDGET_S:g} s; retry later"
             excluded.append({"id": recipe.id, "reason": reason})
             continue
+        seen.append(ev)
         blockers = ev.rank_blockers()
         if blockers:
             excluded.append({"id": recipe.id, "reason": "; ".join(blockers)})
@@ -125,4 +129,4 @@ async def rank_recipes(
         payload["note"] = note
     used = [evaluated[r.breakdown.id] for r in result.items]
     extra = currency.sources()
-    return payload, collect_sources(used, *extra, by_url=True), oldest_age(used, *extra)
+    return payload, collect_sources(used, *extra, by_url=True), oldest_age(seen, *extra)

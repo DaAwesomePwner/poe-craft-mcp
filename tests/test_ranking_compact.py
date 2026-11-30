@@ -60,11 +60,13 @@ def make_recipe(store: RecipeStore, n: int) -> Recipe:
     return recipe.model_copy(update={"id": f"craft-{n:02d}", "name": f"Craft number {n}"})
 
 
-def evaluation(store: RecipeStore, n: int, recipe: Recipe | None = None) -> Evaluation:
+def evaluation(
+    store: RecipeStore, n: int, recipe: Recipe | None = None, minutes: float = 5
+) -> Evaluation:
     recipe = recipe or make_recipe(store, n)
     steps = tuple(Step(f"{i}. step", (Material("Mat", 1, 5.0),), p_success=0.5) for i in range(4))
     craft = Craft(
-        recipe.id, recipe.name, 5, steps, (Outcome("hit", 1.0, p25=900, listing_count=30),)
+        recipe.id, recipe.name, minutes, steps, (Outcome("hit", 1.0, p25=900, listing_count=30),)
     )
     inputs = [priced("base", "Imperial Bow", n)] + [
         priced("material", f"Mat {i}", i) for i in range(8)
@@ -91,10 +93,14 @@ def patch_evaluate(
     store: RecipeStore,
     broken: set[str] = frozenset(),
     extra_input: Priced | None = None,
+    old_for: dict[str, Priced] | None = None,
+    slow: set[str] = frozenset(),
 ) -> None:
     async def fake(ctx: AppContext, recipe: Recipe, pricer: Any, undercut: float) -> Evaluation:
         n = int(recipe.id.rsplit("-", 1)[1])
-        ev = evaluation(store, n, recipe)
+        ev = evaluation(store, n, recipe, 60 if recipe.id in slow else 5)
+        if old_for and recipe.id in old_for:
+            ev.inputs.append(old_for[recipe.id])
         if recipe.id in broken:
             ev.problems.append("mod odds unavailable: no export")
         if extra_input:
@@ -189,3 +195,31 @@ def test_sources_are_deduplicated_by_url_keeping_the_freshest(store: RecipeStore
     assert kept["age_seconds"] == 20
     # evaluate_recipe's default dedupe (name, url) is unchanged
     assert len([s for s in collect_sources([ev]) if s.get("url") == TRADE_URL]) == 2
+
+
+@pytest.mark.parametrize("how", ["rank-excluded", "blocker-excluded"])
+async def test_data_age_counts_excluded_recipes_prices(
+    ctx: AppContext,
+    api: NinjaApi,
+    store: RecipeStore,
+    monkeypatch: pytest.MonkeyPatch,
+    how: str,
+) -> None:
+    """A recipe dropped on a 31 minute old price from its own URL still ages the response."""
+    old = source("pathofexile.com trade", url=f"{TRADE_URL}old", age_seconds=1860.0)
+    old_input = Priced("outcome", "old sale", 9.0, old, age_seconds=1860.0, sources=[old])
+    recipes = fake_store(store, 3)
+    victim = "craft-02"
+    patch_evaluate(
+        monkeypatch,
+        store,
+        broken={victim} if how == "blocker-excluded" else set(),
+        old_for={victim: old_input},
+        slow={victim} if how == "rank-excluded" else set(),
+    )
+    payload, sources, age = await rank_recipes(ctx, recipes, request(max_minutes=10, limit=2))
+    response = envelope(payload, sources, age)
+    assert [i["id"] for i in response["items"]] == ["craft-00", "craft-01"]
+    assert [e["id"] for e in response["excluded"]] == [victim]
+    assert all(s["url"] != old["url"] for s in response["sources"] if s.get("url"))
+    assert response["data_age_seconds"] == 1860.0
