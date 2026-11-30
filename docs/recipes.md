@@ -45,20 +45,45 @@ base:
   materials:                          # priced per attempt
     - { source: ninja, category: Essence, name: "Deafening Essence of Greed", qty: 1 }   # or `id:` instead of `name:`
     - { source: fixed, chaos: 2, label: "Bench crafting fee" }                          # for things poe.ninja does not price
+    - { source: trade, trade_url: "https://www.pathofexile.com/trade/search/<league>/<id>", label: "Elder Lathi", qty: 1 }   # priced from a saved search
   repeat_until: "T1 life prefix"      # repeated step: needs p_success
   p_success: { p_source: guide, value: 0.1, source_url: "https://example.com" }
 ```
 
 A repeated step costs `materials x 1/p` on average (and `x n90` on a bad run, for the `low`
-risk filter). A step without `repeat_until` is paid once. `p_success` is one of:
+risk filter). A step without `repeat_until` is paid once.
+
+A `trade` material is for items poe.ninja does not price reliably, such as a second
+influenced base. It is priced exactly like a `trade_url` base: the 25th percentile of the
+saved search's instant-buyout listings, with the search's source and age in `inputs`. Its
+`label` is its name in reports and in `price_overrides`. A failed lookup leaves the evaluation
+incomplete with the reason, like any other unpriced input. Write the search as described in
+[Trade URLs](#trade-urls).
+
+`p_success` is one of:
 
 | `p_source` | Fields | Use for |
 | --- | --- | --- |
 | `guide` | `value` (0 to 1, above 0), optional `source_url` | A number from a guide |
 | `user` | `value` | Your own record |
-| `weights` | `method`, `target_mods`, optional `base`, `ilvl`, `enchant`, `passives`, `existing_mods` | Computed like the `mod_odds` tool from RePoE spawn weights (needs `scripts/fetch_gamedata.py`). `method`: `chaos`, `alt`, `alt_aug`, `regal`, `essence:<essence>` or `fossil:<fossil>[,<fossil>...]`; `target_mods`: ids from the export, such as `IncreasedLife7` |
+| `weights` | `method`, `target_mods`, optional `base`, `ilvl`, `enchant`, `passives`, `existing_mods`, `influences` | Computed like the `mod_odds` tool from RePoE spawn weights (needs `scripts/fetch_gamedata.py`). `method`: `chaos`, `alt`, `alt_aug`, `regal`, `exalt`, `essence:<essence>` or `fossil:<fossil>[,<fossil>...]`; `target_mods`: ids from the export, such as `IncreasedLife7` |
 
 Chances below 1e-12 are unsupported.
+
+`influences` lists the base's influences: up to two of `Shaper`, `Elder`, `Crusader`,
+`Hunter`, `Redeemer`, `Warlord`, any case, none twice; `[]` means no influences. The schema,
+the recipe loader and the `mod_odds` tool accept exactly the same lists. They are passed
+to `mod_odds` unchanged, so the base's influence tags (for example `staff_shaper`) let the
+influenced mods roll. Without them an influenced target mod has chance 0 and blocks the
+evaluation. Influence tags need `item_classes.json` in the export; rerun
+`scripts/fetch_gamedata.py` if an older export is missing it.
+
+```yaml
+- action: alt_aug_shaper
+  repeat_until: "Socketed Skills deal 20% more Attack Damage"
+  p_success: { p_source: weights, method: alt_aug, target_mods: [WeaponSocketedAttacksDamageFinalTwoHandUber1],
+               base: Lathi, ilvl: 84, influences: [Shaper] }
+```
 
 #### Magic-item methods and cluster jewels
 
@@ -77,6 +102,8 @@ Chances below 1e-12 are unsupported.
   counted. Mod groups of the existing mods are
   blocked, the rare side limits apply (3 + 3 on items, 2 + 2 on jewels) and tags the existing
   mods add (`adds_tags`) count.
+- `exalt`: the same draw on a rare whose mods are `existing_mods`; `existing_mods: []` is an
+  empty rare (omitting `existing_mods` is an error).
 - Cluster jewels (`Small/Medium/Large Cluster Jewel`) need `enchant`: the "Added Small Passive
   Skills grant" enchant by name, id or text, e.g. `Chaos Damage over Time`, `Minion Life`,
   `Spell Damage`. Its tag (RePoE `cluster_jewels.json`) is what notables' spawn weights

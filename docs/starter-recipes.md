@@ -1,8 +1,9 @@
 # Starter recipes
 
 Crafts taken from public guides and written as recipe files, so `rank_crafts` has real crafts
-to evaluate: three flask and wand crafts, and four cluster jewel crafts in
-[Cluster jewels](#cluster-jewels). All of them are **unverified**: nobody has checked the steps in game, and
+to evaluate: three flask and wand crafts, four cluster jewel crafts in
+[Cluster jewels](#cluster-jewels), and one influenced staff craft in
+[Influenced staff (Awakener's Orb)](#influenced-staff-awakeners-orb). All of them are **unverified**: nobody has checked the steps in game, and
 they stay hidden from rankings unless you pass `include_unverified=true`. The `notes` of each
 recipe walk through the craft step by step; `get_recipe <id>` shows them.
 
@@ -243,6 +244,51 @@ too good to last. Rerun `evaluate_recipe` at a busier hour; the searches are liv
 4. Time one attempt and replace `minutes`.
 5. Then set `status: verified` and `verified_patch: "3.30.0"` (quoted).
 
+## Influenced staff (Awakener's Orb)
+
+| Recipe id | What you make | Source |
+| --- | --- | --- |
+| `lathi-awakened-more-attack-spell-per-str` | Rare Shaper/Elder Lathi with "Socketed Skills deal 20% more Attack Damage" + "1% increased Spell Damage per 10 Strength" | Live market analysis, 2026-11-29 (Covens, 3.30); no guide |
+
+An Awakener's Orb destroys one influenced item and puts a random influenced mod from each of
+the two items on the other, which becomes rare with both influences. So the craft alt-augs two
+magic bases until each holds exactly one influenced mod, the target: the Shaper prefix on a
+Shaper Lathi, the Elder prefix on an Elder Lathi. Then one Awakener's Orb, and the rare is sold.
+
+- **Odds: usable rolls only.** A magic base with the target prefix *and* an influenced suffix
+  is not usable (the Awakener's Orb could keep the suffix), so each alt-aug step is priced on
+  the chance of the target prefix with no influenced suffix: 0.00247077 per cycle for the
+  Shaper prefix (about 405 Alterations, 88 Augmentations) and 0.00395361 for the Elder prefix
+  (about 253 and 55), RePoE 3.30.0.4.3, ilvl 84. An Augmentation is used only on a lone
+  suffix that is not influenced. `mod_odds` reports only "target present" (0.00273164 and
+  0.00448079), so the usable chance is summed over the same weight pool (the derivation is in
+  the recipe's notes; `tests/test_starter_recipes.py` pins the calculation on fixture data) and
+  recorded as `p_source: user`.
+- **Bases.** The Shaper Lathi is the recipe's `trade_url` base. The Elder Lathi is a `trade`
+  material: poe.ninja's BaseType data had no reliable Elder Lathi row (only a one-listing
+  Crusader Lathi). Both searches take non-unique Lathis of item level 84+ with exactly that one
+  influence (the other five set to "no"), not fractured, synthesised, corrupted or mirrored,
+  any other rarity (hence a Scouring before the Transmutation), instant buyout only.
+- **Sale.** One outcome, probability 1: a Lathi with both prefixes and without Supported by
+  Endurance Charge on Melee Stun (a `not` filter, so three-prefix staves, worth about
+  240-300 divines, do not set the price). `salvage` is unused (there is no failed attempt).
+- **Bench finish: not costed.** The sale search does not require it, and it does not always
+  fit: "Prefixes Cannot Be Changed" needs an open suffix slot, so an awakened rare with three
+  suffixes cannot take it. The notes list the finish and its 3.30 bench costs (about 6 Divine
+  Orbs, a Sacred Orb, a Scouring and 8 Exalted Orbs) as an optional extra.
+
+Live check, `evaluate_recipe` with this branch's code, 2026-11-30 03:58 UTC, league Covens,
+1 divine = 145.8 chaos, 30 listings per search, 5% undercut: Shaper base 28.5 c (30 listings),
+Elder base 35 c (29 listings), Awakener's Orb 314.4 c; sale p25 4264.65 c (about 29 div) from
+**18** listings. C = 527.6 c, C90 = 720.5 c, V = 4051.4 c, profit 3523.8 c per attempt,
+4698 c per hour at 45 minutes, ROI 6.68. These are instant-buyout *asking* prices, not sales,
+and 18 listings is a thin market: make one or two, sell, and re-check before the next.
+
+What to verify in game: both mods are influenced prefixes that a Lathi can roll at item level
+84 (the 20% more Attack mod needs 83+); the Awakener's Orb keeps exactly the influenced mods you
+expect; and that the sale search shows staves like yours. Then time an attempt and replace
+`minutes`.
+
 ## Researched but not added
 
 - **Righteous Fire rings and gloves** ([pohx.net rings](https://pohx.net/crafts/rings/),
@@ -258,4 +304,4 @@ too good to last. Rerun `evaluate_recipe` at a busier hour; the searches are liv
 - **Harvest reforges, beastcrafting, Rog, Gwennen**: no published per-attempt odds, and
   `mod_odds` supports only chaos, alteration (alone or with Augmentation), Regal, essence and
   fossil methods.
-- **Elder Stygian Vise**: influence mods are not modelled by `mod_odds`.
+- **Elder Stygian Vise**: researched when `mod_odds` had no influences; not drafted since.

@@ -79,7 +79,7 @@ def test_new_fields_round_trip(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize(
     "bad",
-    [{"enchant": ""}, {"passives": 0}, {"passives": 13}, {"existing_mods": []}],
+    [{"enchant": ""}, {"passives": 0}, {"passives": 13}, {"existing_mods": [""]}],
 )
 def test_schema_and_model_reject_bad_values(bad: dict[str, Any]) -> None:
     raw = cluster_recipe()

@@ -57,6 +57,8 @@ There are four sources. Only poe.ninja and the trade site are live. The other tw
 
 - Use spawn weights from `mods.json` only for simple, single-step odds: chaos or alteration spam for one mod, essence spam for a second mod, and fossil-weighted rolls.
 - Confirm the export has been regenerated for 3.30 before trusting it. 3.30 changed how items are generated, so pre-3.30 weights may be wrong.
+- Influenced bases: `influences` (at most two of Shaper, Elder, Crusader, Hunter, Redeemer, Warlord) adds the base item class's influence tags from `item_classes.json` (e.g. `staff_shaper`; `basilisk` is Hunter, `eyrie` Redeemer, `adjudicator` Warlord) to the tags used for spawn and generation weight matching. Nothing else about the weights changes. A target that only an influence would allow gets a warning naming it.
+- `regal` and `exalt` add one affix to the item in `existing_mods` (magic for a Regal, rare for an Exalted Orb): mod groups already on it are blocked and each side is capped by the rare limits (3/3, or 2/2 on jewels).
 
 ## MCP tools
 
@@ -70,7 +72,7 @@ The server exposes nine tools. Each returns JSON with a `data_age_seconds` field
 | `list_recipes` | optional `max_budget_div`, `tags[]`, `include_unverified` (default false) | Recipe summaries: id, name, tags, `verified_patch`, rough cost tier |
 | `get_recipe` | `id` | The full recipe, as in the schema below |
 | `price_trade_query` | `trade_url` or `query_json`, optional `sample` (default 30) | `{p10, p25, median, listing_count, cheapest_listing_age, currency_mix}`, all in chaos |
-| `mod_odds` | `base`, `ilvl`, `target_mods[]`, `method` (`chaos`, `alt`, `essence:<id>`, `fossil:<ids>`) | Chance per attempt, expected attempts, and the weight table used |
+| `mod_odds` | `base`, `ilvl`, `target_mods[]`, `method` (`chaos`, `alt`, `alt_aug`, `regal`, `exalt`, `essence:<id>`, `fossil:<ids>`), optional `existing_mods[]`, `influences[]`, `enchant`, `passives` | Chance per attempt, expected attempts, the influence tags and the weight table used |
 | `evaluate_recipe` | `id`, optional `price_overrides{}` | Full profit breakdown (see Profit engine), with every input price and its source |
 | `rank_crafts` | `budget_div`, optional `min_listings` (default 10), `max_minutes`, `risk` (`low`, `medium`, `high`), `limit` (default 5) | Recipes sorted by expected profit per hour, each with its breakdown and warnings |
 

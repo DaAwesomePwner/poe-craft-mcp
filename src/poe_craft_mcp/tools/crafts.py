@@ -79,8 +79,10 @@ def register(server: MCPServer, ctx: AppContext) -> None:
         instant-buyout trade listings are dropped as illiquid. `max_minutes`: per attempt.
         `limit`: items to return. Unverified recipes are left out unless
         `include_unverified` is true; `tags` keeps recipes with any of the tags. Returns
-        `items` (profit, profit_per_hour, ROI, C, C90, V, flags, warnings, inputs with
-        sources), `excluded` [{id, reason}] and a `note` explaining an empty result. Never
+        compact `items` (profit, profit_per_hour, ROI, C, C90, V, flags, warnings, `inputs`
+        as name/kind/chaos/status/source age, `odds` as per-step chance, source and expected
+        attempts), `excluded` [{id, reason}] and a `note` explaining an empty result. Items
+        have no breakdown, URLs or weight tables: call evaluate_recipe(id) for those. Never
         suggest crafts that are not in this list.
         """
         req = RankRequest(
@@ -95,7 +97,7 @@ def register(server: MCPServer, ctx: AppContext) -> None:
             tags=tags,
         )
         try:
-            payload, sources = await rank_recipes(ctx, get_recipe_store(ctx), req)
+            payload, sources, age = await rank_recipes(ctx, get_recipe_store(ctx), req)
         except ValueError as exc:
             raise ToolError(str(exc)) from None
-        return envelope(payload, sources)
+        return envelope(payload, sources, age)

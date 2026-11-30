@@ -12,6 +12,7 @@ from poe_craft_mcp.config import Config
 from poe_craft_mcp.context import AppContext
 from poe_craft_mcp.gamedata import publish as publish_module
 from poe_craft_mcp.gamedata.fetch import FetchError, fetch_export
+from poe_craft_mcp.gamedata.influence import class_influences, resolve_influences
 from poe_craft_mcp.gamedata.loader import EXPORT_FILES, get_gamedata, load_gamedata
 from poe_craft_mcp.gamedata.lookup import resolve_base, resolve_essence, resolve_fossils
 from poe_craft_mcp.gamedata.models import GameData, GameDataError, parse_patch
@@ -162,6 +163,27 @@ def test_cluster_jewels_and_adds_tags_parsed(data: GameData) -> None:
     assert attack.groups == cast.groups == {"AfflictionJewelAttackOrCastSpeed"}
 
 
+def test_influence_tags_parsed_and_mapped_by_tag_suffix(data: GameData) -> None:
+    assert data.influence_tags is not None
+    assert data.influence_tags["Jewel"] == ()
+    assert class_influences(data, "Staff") == {
+        "Crusader": "staff_crusader",
+        "Elder": "staff_elder",
+        "Hunter": "staff_basilisk",
+        "Redeemer": "staff_eyrie",
+        "Shaper": "staff_shaper",
+        "Warlord": "staff_adjudicator",
+    }
+    assert class_influences(data, "Warstaff")["Shaper"] == "warstaff_shaper"
+    assert class_influences(data, "Jewel") == {} and class_influences(data, "Unknown") == {}
+    lathi, _ = resolve_base(data, "Lathi")
+    assert resolve_influences(data, lathi, ["warlord", " Hunter "]) == (
+        ("Warlord", "staff_adjudicator"),
+        ("Hunter", "staff_basilisk"),
+    )
+    assert resolve_influences(data, lathi, None) == ()
+
+
 def test_cluster_file_outside_the_manifest_is_ignored(tmp_path: Path) -> None:
     files = {
         name: {"sha256": hashlib.sha256((FIXTURE_DIR / f"{name}.json").read_bytes()).hexdigest()}
@@ -170,6 +192,7 @@ def test_cluster_file_outside_the_manifest_is_ignored(tmp_path: Path) -> None:
     export = _copy_export(tmp_path / "gd", {"game_version": "3.30.0", "files": files})
     without = load_gamedata(export)
     assert without.clusters == {}
+    assert without.influence_tags is None
     with pytest.raises(GameDataError, match="cluster_jewels.json is not in the export"):
         mod_odds(without, "Medium Cluster Jewel", 84, ["AfflictionNotableWickedPall_"], "alt")
     files["cluster_jewels"] = {"sha256": "0" * 64}
@@ -206,7 +229,7 @@ def test_fetch_publishes_complete_verified_export(tmp_path: Path) -> None:
     with httpx.Client(transport=_export_transport()) as client:
         manifest = fetch_export(target, "test-agent", client=client)
     assert manifest["game_version"] == "3.30.0.4.3"
-    assert set(manifest["files"]) == set(EXPORT_FILES)
+    assert set(manifest["files"]) == set(EXPORT_FILES) and "item_classes" in EXPORT_FILES
     assert _work_dirs(tmp_path) == []
     loaded = load_gamedata(target)
     assert loaded.game_version == "3.30.0.4.3" and "Strength1" in loaded.mods

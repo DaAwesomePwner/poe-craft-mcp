@@ -209,3 +209,23 @@ async def test_missing_recipes_dir_reason_names_path_and_env_var(
     monkeypatch.setenv(RECIPES_ENV_VAR, str(empty))
     _, data = await call(config, "list_recipes", {})
     assert str(empty) in data["reason"] and RECIPES_ENV_VAR in data["reason"]
+
+
+async def test_get_recipe_shows_trade_materials_and_usable_roll_chances(
+    config: Config, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv(RECIPES_ENV_VAR, str(REPO_RECIPES))
+    failed, data = await call(
+        config, "get_recipe", {"id": "lathi-awakened-more-attack-spell-per-str"}
+    )
+    assert not failed
+    steps = data["recipe"]["steps"]
+    chances = [s["p_success"] for s in steps if "p_success" in s]
+    assert chances == [
+        {"p_source": "user", "value": 0.00247077},
+        {"p_source": "user", "value": 0.00395361},
+    ]
+    traded = [m for s in steps for m in s.get("materials", []) if m["source"] == "trade"]
+    assert [(m["label"], m["qty"]) for m in traded] == [("Elder Lathi (ilvl 84+)", 1)]
+    assert traded[0]["trade_url"].startswith("https://www.pathofexile.com/trade/search/")
+    assert any(w.startswith("Unverified") for w in data["warnings"])

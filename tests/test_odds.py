@@ -247,7 +247,8 @@ def test_attempts_for() -> None:
     [
         ("Vaal Regalea", ["IncreasedLife0"], "chaos", "Closest: Vaal Regalia"),
         ("Vaal Regalia", ["IncreasedLife00"], "chaos", "IncreasedLife0"),
-        ("Vaal Regalia", ["IncreasedLife0"], "exalt", "unknown method"),
+        ("Vaal Regalia", ["IncreasedLife0"], "annul", "unknown method"),
+        ("Vaal Regalia", ["IncreasedLife0"], "exalt", "needs existing_mods.*rare item"),
         ("Vaal Regalia", ["IncreasedLife0"], "essence:hatred", "unknown essence"),
         ("Two-Stone Ring", ["Strength1"], "essence:greed1", "no mod for item class"),
         ("Crimson Jewel", ["Strength1"], "chaos", "not modelled"),
@@ -286,3 +287,169 @@ async def test_tool_missing_export_is_a_clear_error(config: Config) -> None:
     assert result.is_error
     text = " ".join(getattr(c, "text", "") for c in result.content)
     assert "fetch_gamedata.py" in text
+
+
+# Influence and Exalted Orb odds. Fixture Lathi (staff), ilvl 85:
+#   plain:  prefix IncreasedManaTwoHandWeapon1 1000; suffix Strength1 500.
+#   Shaper (staff_shaper): + prefix WeaponSocketedAttacksDamageFinalTwoHandUber1 500 x 0.5
+#           (generation weight 50 on staff) = 250; + suffix MaximumEnduranceChargeUber1 1000.
+#   Elder (staff_elder):   + prefixes SupportedByEnduranceChargeOnStunWeaponUber1 400 and
+#           SpellDamagePer10StrengthUber1 400.
+SOCKETED = "WeaponSocketedAttacksDamageFinalTwoHandUber1"
+MAX_ENDURANCE = "MaximumEnduranceChargeUber1"
+SUPPORTED = "SupportedByEnduranceChargeOnStunWeaponUber1"
+SPELL_PER_STR = "SpellDamagePer10StrengthUber1"
+
+
+def test_influence_lets_a_shaper_mod_roll(data: GameData) -> None:
+    prefixes, suffixes = 1000 + 250, 500 + 1000
+    hit = 1000 / (prefixes + suffixes)
+    expected = 0.5 * hit + 0.5 * (hit + prefixes / (prefixes + suffixes) * 1000 / suffixes)
+    result = mod_odds(data, "Lathi", 85, [MAX_ENDURANCE], "alt", influences=["shaper"])
+    assert result["chance_per_attempt"] == pytest.approx(expected, abs=1e-8)
+    assert result["influences"] == {"names": ["Shaper"], "tags": ["staff_shaper"]}
+    assert weights(result)[SOCKETED] == 250
+    assert result["weight_table"]["totals"]["suffix"] == suffixes
+    assert any("Shaper: staff_shaper" in a for a in result["assumptions"])
+    assert result["warnings"] == []
+
+
+def test_without_influence_the_warning_names_the_one_needed(data: GameData) -> None:
+    result = mod_odds(data, "Lathi", 85, [SOCKETED], "alt")
+    assert result["chance_per_attempt"] == 0
+    assert result["influences"] == {"names": [], "tags": []}
+    (warning,) = result["warnings"]
+    assert "spawn weight 0 on Lathi" in warning and "needs influence Shaper" in warning
+    elder = mod_odds(data, "Lathi", 85, [MAX_ENDURANCE], "alt", influences=["Elder"])
+    assert elder["chance_per_attempt"] == 0
+    assert any("needs influence Shaper" in w for w in elder["warnings"])
+
+
+def test_two_influences_combine_both_pools(data: GameData) -> None:
+    result = mod_odds(data, "Lathi", 85, [SUPPORTED], "chaos", influences=["Shaper", "ELDER"])
+    assert result["influences"]["tags"] == ["staff_shaper", "staff_elder"]
+    assert {SOCKETED, MAX_ENDURANCE, SUPPORTED, SPELL_PER_STR} <= set(weights(result))
+    assert result["weight_table"]["totals"] == {
+        "prefix": 1000 + 250 + 400 + 400,
+        "suffix": 500 + 1000,
+        "all": 3550,
+        "targets": 400,
+    }
+    assert result["chance_per_attempt"] > 0
+
+
+@pytest.mark.parametrize(
+    ("base", "influences", "message"),
+    [
+        ("Lathi", ["Shapr"], "unknown influence 'Shapr'; use Shaper, Elder"),
+        ("Lathi", ["Shaper", "shaper"], "influence Shaper is listed twice"),
+        ("Lathi", ["Shaper", "Elder", "Hunter"], "at most 2 influences"),
+        ("Crimson Jewel", ["Shaper"], "cannot be influenced"),
+    ],
+)
+def test_bad_influences_raise(
+    data: GameData, base: str, influences: list[str], message: str
+) -> None:
+    with pytest.raises(GameDataError, match=message):
+        mod_odds(data, base, 85, ["Strength1"], "alt", influences=influences)
+
+
+def test_influences_need_item_classes_in_the_export(tmp_path: Path) -> None:
+    export = tmp_path / "gd"
+    shutil.copytree(FIXTURE_DIR, export)
+    (export / "item_classes.json").unlink()
+    old = load_gamedata(export)
+    assert old.influence_tags is None
+    plain = mod_odds(old, "Lathi", 85, [SOCKETED], "alt")
+    assert plain["chance_per_attempt"] == 0 and "needs influence" not in plain["warnings"][0]
+    with pytest.raises(GameDataError, match="item_classes.json.*fetch_gamedata.py.*restart"):
+        mod_odds(old, "Lathi", 85, [SOCKETED], "alt", influences=["Shaper"])
+
+
+def test_exalt_adds_one_mod_to_a_rare(data: GameData) -> None:
+    # SOCKETED and SPELL_PER_STR block their groups; 2 of 3 prefixes used, so prefixes stay open:
+    # prefixes Mana 1000 + SUPPORTED 400, suffixes Strength1 500 + MAX_ENDURANCE 1000.
+    existing = [SOCKETED, SPELL_PER_STR]
+    result = mod_odds(
+        data,
+        "Lathi",
+        85,
+        [SUPPORTED],
+        "exalt",
+        existing_mods=existing,
+        influences=["Shaper", "Elder"],
+    )
+    p = 400 / 2900
+    assert result["method"] == "exalt" and result["existing_mods"] == existing
+    assert result["chance_per_attempt"] == pytest.approx(p, abs=1e-8)
+    assert result["expected_materials"] == {"exalted": pytest.approx(1 / p, abs=1e-4)}
+    assert result["affix_limits"] == {"prefix": 3, "suffix": 3}
+    assert any("Exalted Orb adds exactly one affix" in a for a in result["assumptions"])
+    assert result["warnings"] == []
+
+
+def test_exalt_blocks_groups_and_full_sides(data: GameData) -> None:
+    # Two-Stone Ring ilvl 5: IncreasedLife0 blocks IncreasedLife1 (same group).
+    def exalt(target: str, existing: list[str]) -> dict[str, Any]:
+        return mod_odds(data, "Two-Stone Ring", 5, [target], "exalt", existing_mods=existing)
+
+    existing = ["IncreasedLife0", "FireResist1"]
+    blocked = exalt("IncreasedLife1", existing)
+    assert blocked["chance_per_attempt"] == 0
+    assert any("shares a mod group with the existing mod(s)" in w for w in blocked["warnings"])
+    fire = exalt("AddedFireDamage1", existing)
+    assert fire["chance_per_attempt"] == pytest.approx(500 / (500 + 1000 + 400), abs=1e-8)
+    full = exalt("AddedFireDamage1", ["Strength1", "FireResist1", "AllAttributes1"])
+    assert full["chance_per_attempt"] == pytest.approx(500 / 2500, abs=1e-8)
+    assert full["weight_table"]["totals"]["suffix"] == 0
+    with pytest.raises(GameDataError, match="at most 1 prefix"):
+        mod_odds(data, "Lathi", 85, [SUPPORTED], "regal", existing_mods=[SOCKETED, SPELL_PER_STR])
+
+
+def test_exalt_on_a_full_rare_is_an_error(data: GameData) -> None:
+    existing = ["IncreasedLife0", "AttackerTakesDamage1", "LocalIncreasedEnergyShield1"]
+    existing += ["FireResist1", "StunRecovery1", "ChaosResist1"]
+    with pytest.raises(GameDataError, match="fill every affix slot"):
+        mod_odds(data, "Vaal Regalia", 16, ["IncreasedLife1"], "exalt", existing_mods=existing)
+
+
+def test_existing_mod_needing_an_influence_is_flagged(data: GameData) -> None:
+    result = mod_odds(data, "Lathi", 85, ["Strength1"], "exalt", existing_mods=[SOCKETED])
+    assert any(
+        f"existing mod {SOCKETED}" in w and "needs influence Shaper" in w
+        for w in result["warnings"]
+    )
+
+
+async def test_tool_passes_influences(config: Config) -> None:
+    shutil.copytree(FIXTURE_DIR, config.data_dir / "gamedata")
+    args = {"base": "Lathi", "ilvl": 85, "target_mods": [SOCKETED], "method": "alt"}
+    async with Client(build_server(config)) as client:
+        result = await client.call_tool("mod_odds", {**args, "influences": ["Shaper"]})
+        bad = await client.call_tool("mod_odds", {**args, "influences": ["Searing Exarch"]})
+    assert not result.is_error
+    out: dict[str, Any] = result.structured_content or {}
+    assert out["chance_per_attempt"] > 0 and out["influences"]["names"] == ["Shaper"]
+    assert bad.is_error
+    assert "unknown influence" in " ".join(getattr(c, "text", "") for c in bad.content)
+
+
+def test_exalt_on_a_rare_without_explicit_affixes(data: GameData) -> None:
+    # Plain Lathi ilvl 85: prefix IncreasedManaTwoHandWeapon1 1000, suffix Strength1 500.
+    result = mod_odds(data, "Lathi", 85, ["Strength1"], "exalt", existing_mods=[])
+    assert result["chance_per_attempt"] == pytest.approx(500 / 1500, abs=1e-8)
+    assert result["existing_mods"] == [] and result["warnings"] == []
+    with pytest.raises(GameDataError, match=r"needs existing_mods.*or \[\] for a rare"):
+        mod_odds(data, "Lathi", 85, ["Strength1"], "exalt")
+    with pytest.raises(GameDataError, match="needs existing_mods.*magic item"):
+        mod_odds(data, "Lathi", 85, ["Strength1"], "regal", existing_mods=[])
+
+
+async def test_tool_passes_empty_existing_mods_for_exalt(config: Config) -> None:
+    shutil.copytree(FIXTURE_DIR, config.data_dir / "gamedata")
+    args = {"base": "Lathi", "ilvl": 85, "target_mods": ["Strength1"], "method": "exalt"}
+    async with Client(build_server(config)) as client:
+        result = await client.call_tool("mod_odds", {**args, "existing_mods": []})
+    assert not result.is_error
+    out: dict[str, Any] = result.structured_content or {}
+    assert out["chance_per_attempt"] == pytest.approx(500 / 1500, abs=1e-8)
