@@ -25,7 +25,7 @@ reversed, rewrite its line and note what it replaces.
 
 ## Mod odds
 
-- `mod_odds` takes `influences` (Shaper, Elder, Crusader, Hunter, Redeemer, Warlord; case-insensitive, unique, at most 2; `[]` means none), mapped by tag suffix to the item class's influence tags from RePoE item_classes.json; without them influenced mods keep weight 0 and the warning names the influence needed. An export without item_classes.json needs a re-fetch and a server restart. Why: influenced mods spawn only on items carrying those tags. (2026-11-30, influence-odds, T1 97df187)
+- `mod_odds` takes `influences` (Shaper, Elder, Crusader, Hunter, Redeemer, Warlord; case-insensitive, unique, at most 2; `[]` means none), mapped by tag suffix to the item class's influence tags from RePoE item_classes.json; without them influenced mods keep weight 0, and when the class tags are loaded the zero-weight warning names the influence that would enable the mod. Calls without influences (omitted or `[]`) work on an export lacking item_classes.json; using influences with such an export needs a re-fetch and a server restart. Why: influenced mods spawn only on items carrying those tags. (2026-11-30, influence-odds, T1 97df187)
 - `mod_odds` method `exalt` uses the regal draw model on a rare; `existing_mods=[]` is a valid empty rare, omitting it is an error. Why: slam odds on finished items, including annulled-to-empty rares. (2026-11-30, influence-odds, T1 97df187)
 
 ## Trade pricing
@@ -41,6 +41,6 @@ reversed, rewrite its line and note what it replaces.
 
 ## Profit engine
 
-- `rank_crafts` returns compact items (no engine breakdown, weight tables or per-input URLs; `evaluate_recipe` keeps the full report); its sources cover only the divine rate and returned items, deduped by URL, while `data_age_seconds` is the oldest age behind every recipe evaluated during ranking. Why: the full payload overflowed MCP clients, and a stale price must still surface. (2026-11-30, influence-odds, T2 e61d0ac)
+- `rank_crafts` returns compact items (no engine breakdown, weight tables or per-input URLs; `evaluate_recipe` keeps the full report); its sources cover only the recipe knowledge base, the divine rate and returned items, deduped by URL, while `data_age_seconds` is the oldest age among the divine rate and every recipe evaluated during ranking (the divine rate alone when none is evaluated). Why: the full payload overflowed MCP clients, and a stale price must still surface. (2026-11-30, influence-odds, T2 e61d0ac)
 
 - Success probabilities below 1e-12 are outside the supported range and raise a clear error. Why: the n90 calculation stays exact with a wide float margin down to 1e-12, while far smaller values eventually make adjacent attempt counts indistinguishable; no real craft is that rare. (2026-11-24, v1 build, phase 3)
