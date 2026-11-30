@@ -90,8 +90,11 @@ notes: >-
   has no reliable influenced Twilight Regalia row) and make it magic. (4) Alteration and
   Augmentation until +1 to Level of Socketed Skill Gems appears with no influenced suffix, by
   the same rules mirrored (Augmentation only on a lone non-influenced suffix). (5) Awakener's
-  Orb: the result is a rare Redeemer/Shaper Twilight Regalia with both mods and four random
-  others; sell it. Why Shaper, not Warlord: Warlord also has +1 to Level of Socketed Skill Gems
+  Orb: the result is a rare Redeemer/Shaper Twilight Regalia with both mods and random other
+  mods; sell it. Why item level 86: the receiver can then roll the top tier of increased Energy
+  Shield, (101-110)% (LocalIncreasedEnergyShieldPercent8, ilvl 86), among the rerolled mods,
+  although ilvl 80 bases give slightly better usable odds (0.00893114 and 0.00639834 per
+  cycle). Why Shaper, not Warlord: Warlord also has +1 to Level of Socketed Skill Gems
   (SocketedActiveGemLevelInfluence1), but at weight 250 against Shaper's 400 (usable chance
   0.0037496 per cycle, not 0.00573208) and on 2026-11-30 Warlord ilvl 86 bases cost about 21 c
   (53 listed) against about 9 c for Shaper (360 listed). How the odds are derived: the RePoE
@@ -107,14 +110,19 @@ notes: >-
   39 Augmentations). Augmentations per cycle are half the weight share of the non-influenced
   affixes on the other side (0.24361 and 0.224884). These are user numbers because mod_odds
   reports only "target present" (0.00807103 and 0.00625, which also count the target with an
-  influenced mod on the other side). Not modelled: the random luck of the four rerolled mods
-  (life/ES, resistances, more influenced mods are upside the sale search ignores); a 6-link
-  (aurabots want one: Jeweller's and Fusing Orbs, or a Tainted/bench 6-link, are extra and
-  not costed); quality and the base's energy shield roll; optional bench finishing, not costed
-  because the sale search does not require it. Liquidity warning: on 2026-11-30 only 3
-  instant-buyout Twilight Regalias with both mods were listed (about 100-150 divine asks), below
-  the server's default min_listings, so this ranks as illiquid; the price is three asks, not a
-  market. Make one at a time and re-check the sale search before each. Minutes (estimate):
+  influenced mod on the other side). Not modelled: the random rerolled mods (energy shield,
+  resistances, a further influenced mod); a 6-link (aurabots want one; Jeweller's and Fusing
+  Orbs or a bench 6-link are extra and not costed); quality and the base's energy shield roll;
+  bench finishing. The sale value is an upper bound: the sale search requires only the two
+  crafted mods and does not limit links, sockets or finishing, and the 3 listings it found on
+  2026-11-30 (about 100-150 divine asks) were not checked for links, good rerolled mods or bench
+  crafts. If they are 6-linked or finished pieces, a raw awakened craft (random mods, unlinked)
+  sells for less than the 114 divine V, possibly far less, so treat V as an upper bound. One way
+  to close the gap: the Awakener's Orb receiver keeps its sockets and links, so buy (or link) a
+  6-linked Redeemer base as the receiver; its extra cost is not in this recipe. Liquidity
+  warning: only those 3 instant-buyout listings exist, below the server's default min_listings,
+  so rank_crafts drops this as illiquid; the price is three asks, not a market. Make one at a
+  time and check the sale listings in game (links, energy shield, other mods) before each. Minutes (estimate):
   about 300 Alterations and 70 Augmentations at about 3 s each (18 min), plus buying two bases,
   the Awakener's Orb and listing (7 min). Verify in game: both mods' names, tiers and item
   levels on a Twilight Regalia; that the aura effect mod is a Redeemer suffix and +1 socketed

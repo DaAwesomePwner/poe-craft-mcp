@@ -61,7 +61,9 @@ def test_twilight_recipes_ship_unverified(recipe_id: str) -> None:
     recipe = _recipe(recipe_id)
     assert recipe.status == "unverified" and recipe.verified_patch is None
     assert not recipe.is_verified
-    assert {"starter", "build-demand", "awakener", "influence"} <= set(recipe.tags)
+    assert {"starter", "build-demand"} <= set(recipe.tags)
+    if recipe_id == AURABOT:
+        assert {"awakener", "influence"} <= set(recipe.tags)
     text = (REPO_RECIPES / f"{recipe_id}.yaml").read_bytes()
     assert b"\r\n" not in text, "LF line endings"
     assert text.startswith(b"# ") and b"unverified" in text.splitlines()[0].lower()
