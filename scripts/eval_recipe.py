@@ -24,12 +24,13 @@ from pathlib import Path
 from typing import Any
 
 from poe_craft_mcp.clients.ninja import get_ninja
-from poe_craft_mcp.clients.ninja_models import divine_chaos
+from poe_craft_mcp.clients.ninja_models import NinjaError, divine_chaos
 from poe_craft_mcp.config import ConfigError, load_config
 from poe_craft_mcp.context import AppContext
+from poe_craft_mcp.http.fetch import FetchError
 from poe_craft_mcp.recipes.loader import parse_recipe_file
-from poe_craft_mcp.services.craft_report import full_report
-from poe_craft_mcp.services.evaluate import evaluate_recipe
+from poe_craft_mcp.services.craft_report import compact_odds, full_report
+from poe_craft_mcp.services.evaluate import Evaluation, evaluate_recipe
 from poe_craft_mcp.services.recipe_inputs import Pricer
 
 COMPACT_KEYS = (
@@ -39,12 +40,12 @@ COMPACT_KEYS = (
 INPUT_KEYS = ("name", "kind", "chaos", "status", "age_seconds", "listing_count", "error")
 
 
-def compact(report: dict[str, Any]) -> dict[str, Any]:
+def compact(report: dict[str, Any], ev: Evaluation) -> dict[str, Any]:
     out = {k: report[k] for k in COMPACT_KEYS if k in report}
     out["inputs"] = [
         {k: i[k] for k in INPUT_KEYS if i.get(k) is not None} for i in report.get("inputs", [])
     ]
-    out["odds"] = report.get("odds")
+    out["odds"] = compact_odds(ev)
     return out
 
 
@@ -53,14 +54,20 @@ async def run(path: Path, data_dir: Path | None, config_path: Path | None, full:
     if data_dir is not None:
         config = config.model_copy(update={"data_dir": data_dir})
     recipe = parse_recipe_file(path)
+    print(f"data_dir: {config.data_dir}", file=sys.stderr)
     ctx = AppContext.create(config)
     try:
         ev = await evaluate_recipe(ctx, recipe, Pricer(ctx, {}), config.undercut_pct / 100)
-        currency = await get_ninja(ctx).dataset("Currency")
-        report = full_report(ev, divine_chaos(currency.rows))
+        per_divine: float | None = None
+        try:  # degrade like the evaluate_recipe tool: no divine equivalents, a warning
+            currency = await get_ninja(ctx).dataset("Currency")
+            per_divine = divine_chaos(currency.rows)
+        except (FetchError, NinjaError) as exc:
+            ev.warnings.append(f"divine equivalents unavailable: {exc}")
+        report = full_report(ev, per_divine)
     finally:
         await ctx.aclose()
-    print(json.dumps(report if full else compact(report), indent=1, default=str))
+    print(json.dumps(report if full else compact(report, ev), indent=1, default=str))
     return 0 if report.get("complete") else 1
 
 
