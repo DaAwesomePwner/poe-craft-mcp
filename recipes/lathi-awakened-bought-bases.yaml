@@ -1,0 +1,72 @@
+# Unverified: drafted 2026-11-30 from live Covens data (trade listings and poe.ninja rates); NOT verified in game.
+id: lathi-awakened-bought-bases
+name: Lathi, buy two magic influenced bases that already hold the mods, Awakener's Orb them (no Alteration spam)
+tags: [awakener, staff, influence, starter, build-demand, buy-base, trade]
+status: unverified
+verified_patch: null
+sources:
+  - "https://poe.ninja/poe1/builds/covens?class=Chieftain&skills=Righteous+Fire"
+  # Magic Shaper Lathi with Socketed Skills deal 20% more Attack Damage (the base search).
+  - "https://www.pathofexile.com/trade/search/Covens/H4sIAAAAAAAAA32P0WrDMAxF_0XPZaxso1u_YX8wStBsZRHYcZBkuhD873NTBim09pN9z5F9vYAaWlY4LpAm4zTCEZRcFvwOBGUHNk9Us0-0gWG36tX-Wv4Bjr7GPQcjuQL2NabfKbBje7oMdPuPw_Phff_y-gblVE4b_3pPtzlvtoLCNt90i_jDDkqpzSKrezCoA04kHRvFm2mTvH6Kgr-Hewy6cidZsa0IeaLYVIY8WlM4o4QkvlUkieTJyN_HkUWSPKK9oLNcceMBnUcbSFkb1mX9ARNSkzUpAgAA"
+  # Magic Elder Lathi with 1% increased Spell Damage per 10 Strength.
+  - "https://www.pathofexile.com/trade/search/Covens/H4sIAAAAAAAAA32PYWrDMAyF76LfZazrINAz7AajBM1WFoEdG1mmC8F3n5uykUJq_7Lf-570vEBS1JzgvECIymGCMyQyWfDLEZQD6Bypah-oI8NhxSv9ufwZONkqD-yU5G6wrTL9RMeG9eUW6I-v3el0fH_rOiiXctnw9zn95r25Cgrr_NDN4zcbKKU285zMkyA5S9Kzkn8Iq-T1T2nEuOcP6NIKGMkJd0f8I0KWyDeRMU_aBK4oLohtFQkiOSrZfduzSJBn7iBoNFe7sSDNk46UODWo2_kFGx74rykCAAA"
+  # Sale: Lathi with both prefixes and no Endurance Charge on Melee Stun, instant buyout.
+  - "https://www.pathofexile.com/trade/search/Covens/H4sIAAAAAAAAA32PUQqDMBBE77LfUoxGUj1Db1BE0pjQQGpCskJL8O5NbAsK0v3beTMDEyEgxzlAF8E61HaCDoIUs-c3I2EpAF9OJu3C8a6hWO3JfY0_wKcxyUoblP4D9Jhk-XRGC42nHBhIy0p2JjVtUuWxo2R1TWjFGCx99nzrJ4t_66VSUqQ4pS0lVdXkdL8JRHjoIIbNv0PeWy_H3XrFTViXC-v97PAY53sDQGeWRz0BAAA"
+requires: []
+budget_div: 20
+base:
+  # Magic Shaper Lathi (Shaper only, no other influence, not fractured, synthesised, corrupted
+  # or mirrored) with "Socketed Skills deal 20% more Attack Damage", instant buyout.
+  trade_url: "https://www.pathofexile.com/trade/search/Covens/H4sIAAAAAAAAA32P0WrDMAxF_0XPZaxso1u_YX8wStBsZRHYcZBkuhD873NTBim09pN9z5F9vYAaWlY4LpAm4zTCEZRcFvwOBGUHNk9Us0-0gWG36tX-Wv4Bjr7GPQcjuQL2NabfKbBje7oMdPuPw_Phff_y-gblVE4b_3pPtzlvtoLCNt90i_jDDkqpzSKrezCoA04kHRvFm2mTvH6Kgr-Hewy6cidZsa0IeaLYVIY8WlM4o4QkvlUkieTJyN_HkUWSPKK9oLNcceMBnUcbSFkb1mX9ARNSkzUpAgAA"
+steps:
+  - action: awaken
+    materials:
+      # Magic Elder Lathi (Elder only, no other influence, not fractured, synthesised, corrupted
+      # or mirrored) with "1% increased Spell Damage per 10 Strength", instant buyout.
+      - source: trade
+        label: "Magic Elder Lathi with Spell Damage per 10 Strength"
+        qty: 1
+        trade_url: "https://www.pathofexile.com/trade/search/Covens/H4sIAAAAAAAAA32PYWrDMAyF76LfZazrINAz7AajBM1WFoEdG1mmC8F3n5uykUJq_7Lf-570vEBS1JzgvECIymGCMyQyWfDLEZQD6Bypah-oI8NhxSv9ufwZONkqD-yU5G6wrTL9RMeG9eUW6I-v3el0fH_rOiiXctnw9zn95r25Cgrr_NDN4zcbKKU285zMkyA5S9Kzkn8Iq-T1T2nEuOcP6NIKGMkJd0f8I0KWyDeRMU_aBK4oLohtFQkiOSrZfduzSJBn7iBoNFe7sSDNk46UODWo2_kFGx74rykCAAA"
+      - { source: ninja, category: Currency, name: "Awakener's Orb", qty: 1 }
+outcomes:
+  - name: "Lathi with 20% more Attack Damage + Spell Damage per 10 Strength"
+    probability: 1
+    # Lathi, not corrupted or mirrored, with both prefixes and NOT Supported by Endurance
+    # Charge on Melee Stun (so three-prefix items do not set the price), instant buyout.
+    trade_url: "https://www.pathofexile.com/trade/search/Covens/H4sIAAAAAAAAA32PUQqDMBBE77LfUoxGUj1Db1BE0pjQQGpCskJL8O5NbAsK0v3beTMDEyEgxzlAF8E61HaCDoIUs-c3I2EpAF9OJu3C8a6hWO3JfY0_wKcxyUoblP4D9Jhk-XRGC42nHBhIy0p2JjVtUuWxo2R1TWjFGCx99nzrJ4t_66VSUqQ4pS0lVdXkdL8JRHjoIIbNv0PeWy_H3XrFTViXC-v97PAY53sDQGeWRz0BAAA"
+salvage:
+  # Not used: with one influenced mod on each magic base the Awakener's Orb always keeps both.
+  fixed_chaos: 0
+minutes: 10
+notes: >-
+  Unverified: drafted 2026-11-30 from live Covens listings (asks, not sales). Check each step in
+  game before relying on it. Build that buys it: Elementalist/Chieftain Righteous Fire-style
+  staff builds that want "Socketed Skills deal 20% more Attack Damage" and "1% increased Spell
+  Damage per 10 Strength" together on a Lathi (see poe.ninja builds). Same finished item as the
+  recipe lathi-awakened-more-attack-spell-per-str, but both bases are BOUGHT already holding
+  the wanted influenced mod, so there is no Alteration/Augmentation spam and about ten minutes
+  of work. Steps. (1) Buy a magic Shaper Lathi with "Socketed Skills deal 20% more Attack
+  Damage" (the base search; item level 83+ for the mod). Open the listing: its other affix must
+  not be a second Shaper mod, or the Awakener's Orb keeps the wanted one only about half the
+  time. (2) Buy a magic Elder Lathi with "1% increased Spell Damage per 10 Strength" (the
+  Elder material search) and check its other affix the same way. Only one such listing may be
+  up at a time; if there is none, a non-unique (rare) Elder Lathi with the mod is cheaper (eight
+  listings at about 3 divine when this was drafted) but it may hold a second Elder mod, so the
+  orb keeps the target with chance 1/n: inspect the listing and only buy one with a single
+  Elder mod. (3) Use the Awakener's Orb with either Lathi as donor: the receiver keeps its base
+  type and item level, the donor is destroyed, and the result is a rare Shaper/Elder Lathi
+  carrying both influenced mods plus random other mods. Both mods are prefixes in different mod
+  groups, so neither is dropped. (4) Sell it; the sale search asks for both mods and excludes
+  Endurance Charge on Melee Stun (a third-prefix jackpot, not modelled). Odds: with one
+  influenced mod on each base the merge always keeps both, so the single outcome has
+  probability 1 and no step has a failure chance. Not modelled: (i) luck upside of the random
+  other mods, such as Endurance Charge on Melee Stun (worth far more, the sale search excludes
+  it) or good suffixes. (ii) Optional bench finishing, not costed because the sale search does
+  not require it: it needs an open suffix after the merge, see the notes of the alt-spam recipe.
+  (iii) Supply is thin: one magic Elder listing and about ten magic Shaper listings when
+  priced, and about twenty sale listings at 20+ divine; buy one set at a time and re-check the
+  sale price before each. Prices when drafted (about 170 chaos per divine): Shaper base 6
+  divine, Elder base 7 divine, Awakener's Orb about 2 divine, sale about 22 divine at the 25th
+  percentile. Minutes: about 10 (three purchases, the merge, listing). Verify in game: that the
+  Awakener's Orb accepts the pair, keeps both mods, and that finished staves like yours sell at
+  the sale search's price.

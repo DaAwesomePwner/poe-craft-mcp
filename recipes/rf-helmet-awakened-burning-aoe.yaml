@@ -1,0 +1,78 @@
+# Unverified: drafted 2026-11-30 from live Covens data (trade listings and poe.ninja rates); NOT verified in game.
+id: rf-helmet-awakened-burning-aoe
+name: Helmet, buy a magic Elder (Burning Damage support) and a magic Shaper (Increased Area of Effect support) helmet, Awakener's Orb them
+tags: [awakener, helmet, influence, starter, build-demand, buy-base, trade, righteous-fire]
+status: unverified
+verified_patch: null
+sources:
+  - "https://poe.ninja/poe1/builds/covens?class=Chieftain&skills=Righteous+Fire"
+  - "https://pohx.net/crafts/advanced-endgame-rf-helmet/"
+  # Magic Shaper helmet with Socketed Gems supported by Increased Area of Effect (the base search).
+  - "https://www.pathofexile.com/trade/search/Covens/H4sIAAAAAAAAA32P0WrDMAxF_0XPpdB1a1l_ZZSg2UojsGMjy3Qh-N_npi8JtPaT7HMkX82QFDUnuMwQonIY4QKJTBb8dQRlt_CKf2bQKVKlOFrYQc9OSZ6AbX2mv-jYsO6p78lodzwfz1_fH4fPE5Rrua46npO61X1VGlS6BZk2gVB8yLIfyHnSRyhBYd06Hm9soJRKPSfzZnwaMJJ0rOQ33Sp52ZacfYV7dGnhRnLCtiJkiXxTGfKoTeGO4oLYVpAgkqOSfY09iwR5R3tBo7nixgdpGnWgxKlhPc4_a-lTs0ICAAA"
+  # Magic Elder helmet with Socketed Gems supported by Burning Damage.
+  - "https://www.pathofexile.com/trade/search/Covens/H4sIAAAAAAAAA32P0YrDIBBF_2WeS2kDeemvLCVMdWwGNIZxZDeE_PvaBkoCqT6p58z1OkNS1JzgNkMcleMAN0hksuDDEyynNy_4ZwadRioUBwsncOyVZAVsyzX9jZ4N65mcI6Pdtblcrk3Tti0s9-W-mViTus15szWo9Iwy7QqhhJjl3JMPpK9SgsK6dwI-2cCyFBo4mS_x5C1Jx0phN6yS18_2OB5xhz69BSM54WHERxGyRKGq9HnQqvCL4qPYWpEokkcle4wDi0T5Rp2g0Vxw5YE0DdpT4lSxXusfPJ7950ICAAA"
+  # Sale: rare Shaper+Elder helmet with both supports, instant buyout.
+  - "https://www.pathofexile.com/trade/search/Covens/H4sIAAAAAAAAA32QQY7DIAxF78K6qpp0MtX0KqMqcsFMLEGIjFEninL30nSTSA2swO_xbZhUFJAU1XVSYRAKvbqqiDox3B2q-bDwjH8nJeOAmUJv1EFZcoL8BmRyGf8HR5rkiNailvZ8OV-an7r6-s4pO05Vn05VXTdNo-bbfFulvru1q_Nqq0HwL_C4GRrYh8THDp1HeQ3OwCRbJ5fym-YMPUW9kx47GJBbEvSby8Jp-RB0poQ1pwgfDQsuLgqjQfRFpUu9FIUHsAtsCoYOzGkQNJ-xJ-bAe9QyaEkZFxrEsZcOI8WC9VpPZFYe3mQCAAA"
+requires: []
+budget_div: 10
+base:
+  # Magic Shaper helmet (Shaper only, no other influence, not fractured, synthesised, corrupted
+  # or mirrored) with "Socketed Gems are Supported by Level X Increased Area of Effect",
+  # any helmet base, instant buyout.
+  trade_url: "https://www.pathofexile.com/trade/search/Covens/H4sIAAAAAAAAA32P0WrDMAxF_0XPpdB1a1l_ZZSg2UojsGMjy3Qh-N_npi8JtPaT7HMkX82QFDUnuMwQonIY4QKJTBb8dQRlt_CKf2bQKVKlOFrYQc9OSZ6AbX2mv-jYsO6p78lodzwfz1_fH4fPE5Rrua46npO61X1VGlS6BZk2gVB8yLIfyHnSRyhBYd06Hm9soJRKPSfzZnwaMJJ0rOQ33Sp52ZacfYV7dGnhRnLCtiJkiXxTGfKoTeGO4oLYVpAgkqOSfY09iwR5R3tBo7nixgdpGnWgxKlhPc4_a-lTs0ICAAA"
+steps:
+  - action: awaken
+    materials:
+      # Magic Elder helmet (Elder only, no other influence, not fractured, synthesised,
+      # corrupted or mirrored) with "Socketed Gems are Supported by Level X Burning Damage",
+      # any helmet base, instant buyout. It is the donor and is destroyed.
+      - source: trade
+        label: "Magic Elder helmet with Burning Damage support"
+        qty: 1
+        trade_url: "https://www.pathofexile.com/trade/search/Covens/H4sIAAAAAAAAA32P0YrDIBBF_2WeS2kDeemvLCVMdWwGNIZxZDeE_PvaBkoCqT6p58z1OkNS1JzgNkMcleMAN0hksuDDEyynNy_4ZwadRioUBwsncOyVZAVsyzX9jZ4N65mcI6Pdtblcrk3Tti0s9-W-mViTus15szWo9Iwy7QqhhJjl3JMPpK9SgsK6dwI-2cCyFBo4mS_x5C1Jx0phN6yS18_2OB5xhz69BSM54WHERxGyRKGq9HnQqvCL4qPYWpEokkcle4wDi0T5Rp2g0Vxw5YE0DdpT4lSxXusfPJ7950ICAAA"
+      - { source: ninja, category: Currency, name: "Awakener's Orb", qty: 1 }
+outcomes:
+  - name: "Shaper/Elder helmet with Increased Area of Effect and Burning Damage supports"
+    probability: 1
+    # Rare helmet, Shaper and Elder, with both supports, not corrupted or mirrored, instant
+    # buyout; any helmet base.
+    trade_url: "https://www.pathofexile.com/trade/search/Covens/H4sIAAAAAAAAA32QQY7DIAxF78K6qpp0MtX0KqMqcsFMLEGIjFEninL30nSTSA2swO_xbZhUFJAU1XVSYRAKvbqqiDox3B2q-bDwjH8nJeOAmUJv1EFZcoL8BmRyGf8HR5rkiNailvZ8OV-an7r6-s4pO05Vn05VXTdNo-bbfFulvru1q_Nqq0HwL_C4GRrYh8THDp1HeQ3OwCRbJ5fym-YMPUW9kx47GJBbEvSby8Jp-RB0poQ1pwgfDQsuLgqjQfRFpUu9FIUHsAtsCoYOzGkQNJ-xJ-bAe9QyaEkZFxrEsZcOI8WC9VpPZFYe3mQCAAA"
+salvage:
+  # Not used: with one influenced mod on each magic base the Awakener's Orb always keeps both.
+  fixed_chaos: 0
+minutes: 10
+notes: >-
+  Unverified: drafted 2026-11-30 from live Covens listings (asks, not sales). Check each step in
+  game before relying on it. Build that buys it: Righteous Fire Chieftain/Juggernaut-style
+  builds that run Burning Damage and Increased Area of Effect supports linked in the helmet
+  (poe.ninja builds; pohx.net advanced RF helmet guide, which names Archdemon Crown, Ezomyte
+  Burgonet and Giantslayer Helmet as the preferred bases). Both supports come from influenced
+  helmet mods: "Socketed Gems are Supported by Level X Burning Damage" is an Elder suffix
+  (IncreasedBurningDamageSupportedUber1-3, level 68/75/82) and "Socketed Gems are Supported by
+  Level X Increased Area of Effect" is a Shaper prefix (AreaOfEffectSupportedUber1-3, level
+  68/75/83). They are different mod groups (HelmetAilmentUber and AreaOfEffect), so the
+  Awakener's Orb keeps both. Steps. (1) Buy a magic Shaper helmet with the Increased Area of
+  Effect support (the base search). Open the listing: its other affix must not be a second
+  Shaper mod, or the Awakener's Orb keeps the wanted mod only about half the time. This item is
+  the RECEIVER: it keeps its base type, item level, sockets and quality, so choose the helmet
+  base you want to sell (the search takes any helmet; add a base-type filter to the search for
+  an RF base such as Archdemon Crown, Ezomyte Burgonet or Giantslayer Helmet, which prices
+  higher and thins the supply). (2) Buy a magic Elder helmet with the Burning Damage support
+  (any base, it is destroyed) and check its other affix the same way. (3) Use the Awakener's
+  Orb with the Elder helmet as donor: the result is a rare Shaper/Elder helmet carrying both
+  supports plus random other mods. (4) Sell it; the sale search asks for both supports on a
+  rare Shaper+Elder helmet of any base. Odds: with one influenced mod on each base the merge
+  always keeps both, so the single outcome has probability 1 and no step has a failure chance.
+  Not modelled: (i) luck upside of the random other mods, and the sale's base type (the 25th
+  percentile of any-base listings is below what an RF base would fetch). (ii) Optional bench
+  finishing, not costed because the sale search does not require it: after the merge the item
+  is rare with random mods and may have an open prefix; if it does, bench "+# maximum Life" (56-70
+  life prefix, 4 Regal Orbs) or "+1 to Level of Socketed AoE Gems" with "(8-10)% increased Area
+  of Effect" (4 Chaos Orbs) can be added. The engine cannot model the chance of an open prefix
+  after the merge, so a recipe pricing a finished pair with an open prefix is a separate craft.
+  Prices when drafted (about 170 chaos per divine): Elder helmet 2 divine (10 listings), Shaper
+  helmet 4.75 divine (6 listings), Awakener's Orb about 2 divine, sale about 8 divine at the
+  25th percentile (233 listings in all, 30 priced). The live evaluation is a small loss
+  (about -1 divine): the pair sells for about what the parts cost, so only a luck roll (good
+  other mods) or a finished bench craft pays. Minutes: about 10. Verify in game: that the Awakener's Orb accepts the
+  pair, keeps both supports, and what the sale search returns for helmets like yours.
