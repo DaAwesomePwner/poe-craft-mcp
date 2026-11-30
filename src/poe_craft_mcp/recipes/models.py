@@ -100,8 +100,9 @@ class WeightsChance(_Model):
     passives: int | None = Field(None, ge=1, le=12)
     existing_mods: list[Text] | None = Field(None, min_length=1)
     """Mods already on the magic item, for method `regal`."""
-    influences: list[Text] | None = Field(None, min_length=1)
-    """Influences of the base (Shaper, Elder, Crusader, Hunter, Redeemer, Warlord; at most 2)."""
+    influences: list[str] | None = None
+    """Influences of the base (Shaper, Elder, Crusader, Hunter, Redeemer, Warlord; at most 2,
+    any case); [] means none, as for `mod_odds`."""
 
     @field_validator("influences")
     @classmethod

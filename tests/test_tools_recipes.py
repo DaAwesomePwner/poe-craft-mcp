@@ -211,7 +211,7 @@ async def test_missing_recipes_dir_reason_names_path_and_env_var(
     assert str(empty) in data["reason"] and RECIPES_ENV_VAR in data["reason"]
 
 
-async def test_get_recipe_shows_influences_and_trade_materials(
+async def test_get_recipe_shows_trade_materials_and_usable_roll_chances(
     config: Config, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setenv(RECIPES_ENV_VAR, str(REPO_RECIPES))
@@ -220,8 +220,11 @@ async def test_get_recipe_shows_influences_and_trade_materials(
     )
     assert not failed
     steps = data["recipe"]["steps"]
-    influences = [s["p_success"]["influences"] for s in steps if "p_success" in s]
-    assert influences == [["Shaper"], ["Elder"]]
+    chances = [s["p_success"] for s in steps if "p_success" in s]
+    assert chances == [
+        {"p_source": "user", "value": 0.00247077},
+        {"p_source": "user", "value": 0.00395361},
+    ]
     traded = [m for s in steps for m in s.get("materials", []) if m["source"] == "trade"]
     assert [(m["label"], m["qty"]) for m in traded] == [("Elder Lathi (ilvl 84+)", 1)]
     assert traded[0]["trade_url"].startswith("https://www.pathofexile.com/trade/search/")

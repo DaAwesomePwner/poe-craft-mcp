@@ -70,8 +70,9 @@ incomplete with the reason, like any other unpriced input. Write the search as d
 
 Chances below 1e-12 are unsupported.
 
-`influences` lists the base's influences: one or two of `Shaper`, `Elder`, `Crusader`,
-`Hunter`, `Redeemer`, `Warlord` (any case; checked when the recipe loads). They are passed
+`influences` lists the base's influences: up to two of `Shaper`, `Elder`, `Crusader`,
+`Hunter`, `Redeemer`, `Warlord`, any case, none twice; `[]` means no influences. The schema,
+the recipe loader and the `mod_odds` tool accept exactly the same lists. They are passed
 to `mod_odds` unchanged, so the base's influence tags (for example `staff_shaper`) let the
 influenced mods roll. Without them an influenced target mod has chance 0 and blocks the
 evaluation. Influence tags need `item_classes.json` in the export; rerun

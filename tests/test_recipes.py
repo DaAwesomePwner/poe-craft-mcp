@@ -11,6 +11,9 @@ import pytest
 import yaml
 from pydantic import ValidationError
 
+from poe_craft_mcp.gamedata.loader import load_gamedata
+from poe_craft_mcp.gamedata.models import GameDataError
+from poe_craft_mcp.gamedata.odds import mod_odds
 from poe_craft_mcp.recipes.loader import (
     RECIPES_ENV_VAR,
     RecipeStore,
@@ -23,6 +26,7 @@ from poe_craft_mcp.recipes.models import Recipe, TradeMaterial, WeightsChance, p
 RECIPE_FIXTURES = Path(__file__).resolve().parent / "fixtures" / "recipes"
 REPO_RECIPES = Path(__file__).resolve().parents[1] / "recipes"
 LOADER_LOGGER = "poe_craft_mcp.recipes.loader"
+GAMEDATA = load_gamedata(Path(__file__).resolve().parent / "fixtures" / "gamedata")
 
 
 def fixture_data(name: str = "verified-alt-spam.yaml") -> dict[str, Any]:
@@ -298,7 +302,8 @@ REJECTED_BY_BOTH: dict[str, dict[str, Any]] = {
     "empty tag": {"tags": [""]},
     "repeat without chance": {"steps": [{"action": "a", "repeat_until": "done"}]},
     "three influences": {"steps": [_weights_step(influences=["Shaper", "Elder", "Hunter"])]},
-    "empty influences": {"steps": [_weights_step(influences=[])]},
+    "unknown influence": {"steps": [_weights_step(influences=["Exarch"])]},
+    "influence listed twice": {"steps": [_weights_step(influences=["Elder", " elder"])]},
     "trade material without label": {
         "steps": [{"action": "a", "materials": [_trade_material(label=None)]}]
     },
@@ -410,16 +415,47 @@ def test_to_document_round_trips_through_yaml(tmp_path: Path) -> None:
         assert parse_recipe_file(path) == original
 
 
-def test_weights_influences_are_validated_like_mod_odds() -> None:
+INFLUENCE_CASES = [
+    ([], True),
+    (["shaper"], True),
+    ([" Elder ", "SHAPER"], True),
+    (["Shaper", "Elder"], True),
+    (["Exarch"], False),
+    ([""], False),
+    (["Shaper", "shaper"], False),
+    (["Shaper", "Elder", "Hunter"], False),
+]
+
+
+@pytest.mark.parametrize(("influences", "valid"), INFLUENCE_CASES)
+def test_influences_parity_between_schema_model_and_mod_odds(
+    influences: list[str], valid: bool
+) -> None:
+    """The JSON schema, the recipe model and the mod_odds tool accept the same lists."""
+    data = mutated(steps=[_weights_step(influences=influences)])
+    assert (schema_problems(data) == []) is valid
+    try:
+        Recipe.model_validate(data)
+        model_ok = True
+    except ValidationError:
+        model_ok = False
+    assert model_ok is valid
+    try:
+        mod_odds(GAMEDATA, "Lathi", 85, ["Strength1"], "alt", influences=influences)
+        tool_ok = True
+    except GameDataError:
+        tool_ok = False
+    assert tool_ok is valid
+
+
+def test_weights_influences_are_canonical_and_empty_means_none() -> None:
     data = mutated(steps=[_weights_step(influences=[" shaper", "ELDER"])])
-    assert schema_problems(data) == []
     chance = Recipe.model_validate(data).steps[0].p_success
     assert isinstance(chance, WeightsChance) and chance.influences == ["Shaper", "Elder"]
-    for bad, message in ((["Exarch"], "unknown influence 'Exarch'"), (["Elder", "elder"], "twice")):
-        data = mutated(steps=[_weights_step(influences=bad)])
-        assert schema_problems(data) == []  # names are checked by the model, case-insensitively
-        with pytest.raises(ValidationError, match=message):
-            Recipe.model_validate(data)
+    empty = Recipe.model_validate(mutated(steps=[_weights_step(influences=[])])).steps[0]
+    assert isinstance(empty.p_success, WeightsChance) and empty.p_success.influences == []
+    with pytest.raises(ValidationError, match="unknown influence 'Exarch'"):
+        Recipe.model_validate(mutated(steps=[_weights_step(influences=["Exarch"])]))
 
 
 def test_trade_material_loads_and_its_url_is_a_recipe_trade_url(tmp_path: Path) -> None:
