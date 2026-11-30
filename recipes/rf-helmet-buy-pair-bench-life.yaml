@@ -8,23 +8,27 @@ sources:
   - "https://pohx.net/crafts/elder-rf-helmet/"
   - "https://pohx.net/crafts/advanced-endgame-rf-helmet/"
   - "https://poe.ninja/poe1/builds/covens?class=Chieftain&skills=Righteous+Fire"
-  # Buy search: Shaper + Elder helmet with both support mods, no life, at least one empty prefix.
-  - "https://www.pathofexile.com/trade/search/Covens/H4sIAAAAAAAAA31Ry27DIBD8F85W5Get5FeqCBFYN0i8uixVooh_Lzg9OGoSLrDM7Cwz3FgkQSmyw435QNo7dmARZEJxMsBys-IF_rwxugYoqHCKNWzRhgDvgFblGi7BaKlpB8sCknjXt23X99M0FbbSseoV3iJMhNy8aBrmYZ72fTd-vGkKEZLyu_vGXbInQO4XDjbQlQeERV-49SoWjR9hElRzVhdnXf6veqy6f9acp7fWahZ86Pf7YZzbcXjyxmM-bgTuwnxTb45SEHx5vD5EL9D6hLszGAtU40eBmh45zrvk9HfxlXNhWB3lixHxLELJRhPYBwXCtP4tGPUOlh4xBaruNuhqlK2DET0-R-v6BWMNrKpcAgAA"
+  # Buy search: Shaper + Elder helmet, item level 75+, both support mods, no explicit or crafted
+  # life, at least one empty prefix.
+  - "https://www.pathofexile.com/trade/search/Covens/H4sIAAAAAAAAA41S2W4DIQz8F56jKHt1lfxKFSECpkHiqjFRomj_vbCpqo3arMoLx4zHHps7SyQoJ3a4sxDJBM8OLIHMKE4W2LSZ8QK_3xndIhRUeMU2TBtLgA_AqPIM12iNNLQFrUESb9rdrmnbYRgKW5lU9QpPC5tg2rwI6sZuHPZt07-tBMUEWYXtY-M-uxMgD5qDi3TjEUGbK3dBpaJxETZDNedMcdZMv1WPVffbmg-0aq32gnftft_1467vVmqUKDSB-kfEcTouUj5K4Yv74igFwUfA29OwBLqQcXsG64DqwFCgoWeODz5781k6MU2F4UySL1IYe7E_7RqHOv-ziKW_hsA9aRLm-X-AVWuwDIg5UvW7QGfrbC4FMeDfaF1fXAmyKaACAAA"
   # Sale search: the same helmet with +56 or more maximum Life.
   - "https://www.pathofexile.com/trade/search/Covens/H4sIAAAAAAAAA42Q0W6DMAxF_yXPqAICRfRXpgplwayWAskcp1qF8u9L6Ato67Q8JTnX175ehWfFwYvLKqxjtIu4CA86kHo3IGKx8YTfVsEPB4mqZRSFmNAw0BPgmL7hyxnUyCeYJtA8VHVZVnXdtm1Sj-izX9JNyniIxYsi2cmu7euqOf-nKI82yLrvZdOVjUwld2UC5CwzpiDtOf50ucbrbvpnqmH33l21Yviw9DgsR9FsA51uYGbgvCBShHzULHYJC36mUWJMihm9ftHC35QDGpBhPjgwhW37YMa_sLZEwXFOt6NbULE1JrL0O83nG8D5mtn-AQAA"
 requires: []
 budget_div: 12
 base:
-  # Non-unique helmet (any base: the search uses the helmet category because the pair mods are what
-  # sell it), Shaper and Elder, "Supported by Increased Burning Damage" and "Supported by Increased
-  # Area of Effect", no +maximum Life, at least one empty prefix, not corrupted or mirrored,
-  # instant buyout.
-  trade_url: "https://www.pathofexile.com/trade/search/Covens/H4sIAAAAAAAAA31Ry27DIBD8F85W5Get5FeqCBFYN0i8uixVooh_Lzg9OGoSLrDM7Cwz3FgkQSmyw435QNo7dmARZEJxMsBys-IF_rwxugYoqHCKNWzRhgDvgFblGi7BaKlpB8sCknjXt23X99M0FbbSseoV3iJMhNy8aBrmYZ72fTd-vGkKEZLyu_vGXbInQO4XDjbQlQeERV-49SoWjR9hElRzVhdnXf6veqy6f9acp7fWahZ86Pf7YZzbcXjyxmM-bgTuwnxTb45SEHx5vD5EL9D6hLszGAtU40eBmh45zrvk9HfxlXNhWB3lixHxLELJRhPYBwXCtP4tGPUOlh4xBaruNuhqlK2DET0-R-v6BWMNrKpcAgAA"
+  # Non-unique helmet of any base (the search uses the helmet category because the pair mods are
+  # what sell it), item level 75+ (the bench life craft needs it), Shaper and Elder, "Supported by
+  # Increased Burning Damage" and "Supported by Increased Area of Effect", no explicit or crafted
+  # +maximum Life, at least one empty prefix, not corrupted or mirrored, instant buyout.
+  trade_url: "https://www.pathofexile.com/trade/search/Covens/H4sIAAAAAAAAA41S2W4DIQz8F56jKHt1lfxKFSECpkHiqjFRomj_vbCpqo3arMoLx4zHHps7SyQoJ3a4sxDJBM8OLIHMKE4W2LSZ8QK_3xndIhRUeMU2TBtLgA_AqPIM12iNNLQFrUESb9rdrmnbYRgKW5lU9QpPC5tg2rwI6sZuHPZt07-tBMUEWYXtY-M-uxMgD5qDi3TjEUGbK3dBpaJxETZDNedMcdZMv1WPVffbmg-0aq32gnftft_1467vVmqUKDSB-kfEcTouUj5K4Yv74igFwUfA29OwBLqQcXsG64DqwFCgoWeODz5781k6MU2F4UySL1IYe7E_7RqHOv-ziKW_hsA9aRLm-X-AVWuwDIg5UvW7QGfrbC4FMeDfaF1fXAmyKaACAAA"
 steps:
   - action: bench_life_prefix
     materials:
       # Niko bench "+(56-70) to maximum Life" (EinharMasterIncreasedLife4, bench tier 4): 4 Regal Orb.
       - { source: ninja, category: Currency, name: "Regal Orb", qty: 4 }
+      # "Remove Crafted Mods" bench option (1 Orb of Scouring): costed on every attempt as an upper
+      # bound, because the buy search cannot exclude helmets that carry another crafted mod.
+      - { source: ninja, category: Currency, name: "Orb of Scouring", qty: 1 }
 outcomes:
   - name: "Burning + AoE helmet with +56 to +70 maximum Life"
     probability: 1
@@ -41,10 +45,20 @@ notes: >-
   value is the pair of influenced support mods, "Socketed Gems are Supported by Level X Increased
   Burning Damage" (Elder suffix IncreasedBurningDamageSupportedUber1-3, item level 68/75/82+) and
   "Socketed Gems are Supported by Level X Increased Area of Effect" (Shaper prefix
-  AreaOfEffectSupportedUber1-3, item level 68/75/83+). Steps. (1) Buy a Shaper + Elder helmet that
-  already has both mods, no +maximum Life and at least one empty prefix (the base search uses the
-  pseudo "# Empty Prefix Modifiers" filter and excludes explicit +maximum Life). Listings of this
-  kind are what builders skip because the life prefix is missing. (2) At the crafting bench
+  AreaOfEffectSupportedUber1-3, item level 68/75/83+). Steps. (1) Buy a Shaper + Elder helmet of
+  item level 75 or higher that already has both mods, no +maximum Life and at least one empty
+  prefix (the base search uses the pseudo "# Empty Prefix Modifiers" filter and excludes explicit
+  and crafted +maximum Life). Item level 75 is required because the bench life craft EinharMasterIncreasedLife4
+  has required level 75 in the RePoE 3.30.0.4.3 mods.json while the support mods roll from item
+  level 68, so a matching ilvl 68-74 helmet cannot take the craft; this is inferred from game
+  data, verify it in game. A listing that carries another crafted mod needs that mod removed
+  at the bench before the life craft (the "Remove Crafted Mods" bench option, 1 Orb of Scouring
+  in the 3.30 bench data; it removes only crafted mods, unlike scouring the item, which would
+  strip the influenced mods). The trade site's "# Crafted Modifiers" pseudo filter set to a
+  maximum of 0 returned no listings at all on 2026-11-30 (probably it does not match items with
+  none), so it is not used; the Orb of Scouring is costed on every attempt instead, an upper
+  bound that costs under 1 chaos.
+  Listings of this kind are what builders skip because the life prefix is missing. (2) At the crafting bench
   (Niko) craft the life prefix "+(56-70) to maximum Life" (EinharMasterIncreasedLife4, bench tier
   4): 4 Regal Orb per the 3.30 RePoE bench data. It uses the open prefix and the roll is uniform
   between 56 and 70, so the sale is priced at the +56 or more threshold, the bench minimum, not
@@ -59,7 +73,9 @@ notes: >-
   "+1 to Level of Socketed AoE Gems + (8-10)% AoE" prefix (JunMaster2SkillAreaOfEffectPercentAnd
   AreaOfEffectGemLevel1-, 4 Chaos Orb) is an alternative for helmets whose Shaper prefix is
   missing, not costed here; (iv) the time to find a base: the buy search showed only a handful
-  of listings, so expect to wait for one. Pricing: both searches ask for instant-buyout
-  listings only. Verify in game: the two mods' names and item levels on the helmet, that the
+  of listings, so expect to wait for one. Both searches span all helmet bases: the listings mix
+  bases, tiers (armour, evasion, energy shield and hybrids) and, in the sale search, natural
+  life above 70, so both prices are cross-base estimates, not the price of one specific base.
+  Pricing: both searches ask for instant-buyout listings only. Verify in game: the two mods' names and item levels on the helmet, that the
   bench offers the life craft on a helmet with a Shaper + Elder prefix/suffix pair and its cost,
   and that the sale search shows helmets like yours.

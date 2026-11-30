@@ -19,13 +19,21 @@ RF_HELMET = FINISH[0]
 BURNING = "explicit.effect_1200122555"  # Socketed Gems are Supported by Increased Burning Damage
 INCREASED_AOE = "explicit.effect_3737592146"  # ... Increased Area of Effect
 MAX_LIFE = "explicit.stat_3299347043"  # +# to maximum Life
+CRAFTED_LIFE = "crafted.stat_3299347043"  # the same stat as a crafted (bench) mod
 EMPTY_PREFIX = "pseudo.pseudo_number_of_empty_prefix_mods"
 
 # Bench data pinned from the RePoE 3.30.0.4.3 crafting_bench_options.json (the test fixtures carry
 # no bench file): the Niko life prefix "+(56-70) to maximum Life", bench tier 4, for helmets.
 BENCH_LIFE_MOD = "EinharMasterIncreasedLife4"
 BENCH_LIFE_RANGE = (56, 70)
+# required_level of EinharMasterIncreasedLife4 in mods.json: the buy search needs item level 75+
+# (the Burning and AoE support mods roll from item level 68, so ilvl 68-74 helmets cannot take it).
+BENCH_LIFE_REQUIRED_LEVEL = 75
 BENCH_LIFE_COST = {"Regal Orb": 4}  # Metadata/Items/Currency/CurrencyUpgradeToRare
+# "Remove Crafted Mods" bench option, cost 1 Metadata/Items/Currency/CurrencyConvertToNormal
+# (Orb of Scouring); costed once per attempt because the buy search cannot exclude other crafted
+# mods.
+BENCH_REMOVE_CRAFTED_COST = {"Orb of Scouring": 1}
 
 
 def _recipe(recipe_id: str) -> Recipe:
@@ -88,10 +96,11 @@ def test_rf_helmet_buy_search_requires_the_open_prefix_the_bench_needs() -> None
     assert recipe.base.trade_url is not None
     query = _search(recipe.base.trade_url)["query"]
     groups = _stat_groups(query)
-    # The two key mods, an open prefix for the bench life craft, and no maximum Life already.
+    # The two key mods, an open prefix for the bench life craft, and no maximum Life (explicit or
+    # crafted) already.
     assert set(groups["and"]) == {BURNING, INCREASED_AOE, EMPTY_PREFIX}
     assert groups["and"][EMPTY_PREFIX]["value"] == {"min": 1}
-    assert set(groups["not"]) == {MAX_LIFE}
+    assert set(groups["not"]) == {MAX_LIFE, CRAFTED_LIFE}
     filters = query["filters"]
     # No single base type: a helmet category search, because the mods sell the item, not the base.
     assert "type" not in query
@@ -99,6 +108,9 @@ def test_rf_helmet_buy_search_requires_the_open_prefix_the_bench_needs() -> None
     assert filters["type_filters"]["filters"]["rarity"] == {"option": "nonunique"}
     misc = filters["misc_filters"]["filters"]
     assert misc["shaper_item"] == {"option": "true"} and misc["elder_item"] == {"option": "true"}
+    # The bench life craft needs item level 75; the support mods alone roll from 68.
+    assert misc["ilvl"] == {"min": BENCH_LIFE_REQUIRED_LEVEL}
+    assert str(BENCH_LIFE_REQUIRED_LEVEL) in recipe.notes and "cross-base" in recipe.notes
 
 
 def test_rf_helmet_sale_search_requires_the_bench_life_minimum() -> None:
@@ -120,6 +132,7 @@ def test_rf_helmet_costs_the_bench_life_craft() -> None:
     (step,) = recipe.steps
     assert step.repeat_until is None and step.p_success is None, "a bench craft cannot fail"
     wanted = {m.name: m.qty for m in step.materials if isinstance(m, NinjaMaterial)}
-    assert wanted == BENCH_LIFE_COST and len(step.materials) == 1
+    assert wanted == {**BENCH_LIFE_COST, **BENCH_REMOVE_CRAFTED_COST}
+    assert len(step.materials) == len(wanted)
     assert BENCH_LIFE_MOD in recipe.notes
     assert f"+({BENCH_LIFE_RANGE[0]}-{BENCH_LIFE_RANGE[1]})" in recipe.notes
