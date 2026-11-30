@@ -22,6 +22,8 @@ reversed, rewrite its line and note what it replaces.
 - A recipe step repeats only when it has `repeat_until`; `p_success` without it is ignored with a warning and the step is paid once. Why: a one-shot step must not be costed as a repeated one. (2026-11-24, v1 build, phase 3)
 - Weights-based step odds take `influences` (same validation as mod_odds), and a material may be priced from a saved trade search (`source: trade`, p25 of instant-buyout listings, overridable by label). Why: influenced crafts need influenced odds, and poe.ninja has no usable row for many influenced bases. (2026-11-30, influence-odds, T3 d3b9814)
 - An Awakener's Orb recipe prices each alt/aug step on a usable roll (the target with no other influenced mod) and costs no bench finish the sale search doesn't require. Why: the orb keeps one random influenced mod per item, and a full-suffix rare can't take the finishing metacraft. (2026-11-30, influence-odds, T3 d3b9814)
+- Bench-craft costs are read from RePoE `crafting_bench_options.json` by metadata id and named through `base_items.json` (e.g. `CurrencyUpgradeToRare` is the Orb of Alchemy, `CurrencyUpgradeMagicToRare` the Regal Orb), never guessed from the id. Why: a guessed id costed the RF helmet bench life as Regal Orbs. (2026-11-30, build-demand-recipes, d1b676f)
+- Draft recipes are priced live with `scripts/eval_recipe.py --live <file>` before the server reloads them; it prices exactly like `evaluate_recipe`. Why: the MCP server loads recipes once at start, from its own checkout. (2026-11-30, build-demand-recipes, R0 54b0996)
 
 ## Mod odds
 
@@ -42,6 +44,7 @@ reversed, rewrite its line and note what it replaces.
 ## Knowledge base
 
 - Crafting know-how lives in `knowledge/` (patch-dated markdown, no prices except one dated snapshot), and CLAUDE.md routes crafting questions to `knowledge/playbook.md`. Only crafts `rank_crafts` returns are recommended; crafts documented there without a recipe are candidates: recipe drafts that may be priced live as estimates, listed separately, never ranked alongside. Why: the owner wants guide-level answers grounded in live prices without breaking "never invent crafts not in the recipe list". (2026-11-28, crafting-profit-knowledgebase, K1)
+- Build demand comes from poe.ninja's public builds page read like a person would (never its internal API), kept as a dated snapshot in `knowledge/strategies/build-demand.md` and re-read before investing in a build-specific craft. Why: the owner wants crafts aimed at what popular builds buy; the API is internal. (2026-11-30, build-demand-recipes, 78575fa)
 
 ## Profit engine
 

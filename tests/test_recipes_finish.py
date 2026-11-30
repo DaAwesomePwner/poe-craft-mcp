@@ -29,7 +29,7 @@ BENCH_LIFE_RANGE = (56, 70)
 # required_level of EinharMasterIncreasedLife4 in mods.json: the buy search needs item level 75+
 # (the Burning and AoE support mods roll from item level 68, so ilvl 68-74 helmets cannot take it).
 BENCH_LIFE_REQUIRED_LEVEL = 75
-BENCH_LIFE_COST = {"Regal Orb": 4}  # Metadata/Items/Currency/CurrencyUpgradeToRare
+BENCH_LIFE_COST = {"Orb of Alchemy": 4}  # Metadata/Items/Currency/CurrencyUpgradeToRare
 # "Remove Crafted Mods" bench option, cost 1 Metadata/Items/Currency/CurrencyConvertToNormal
 # (Orb of Scouring); costed once per attempt because the buy search cannot exclude other crafted
 # mods.
