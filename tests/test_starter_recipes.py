@@ -6,9 +6,16 @@ from pathlib import Path
 
 import pytest
 
+from poe_craft_mcp.clients.trade import PRICE_SORT
 from poe_craft_mcp.clients.trade_models import decode_search_id, parse_saved_url
 from poe_craft_mcp.recipes.loader import RecipeStore, parse_recipe_file
-from poe_craft_mcp.recipes.models import MIN_VERIFIED_PATCH, Recipe, WeightsChance, parse_version
+from poe_craft_mcp.recipes.models import (
+    MIN_VERIFIED_PATCH,
+    Recipe,
+    TradeMaterial,
+    WeightsChance,
+    parse_version,
+)
 
 REPO_RECIPES = Path(__file__).resolve().parents[1] / "recipes"
 FILES = sorted(REPO_RECIPES.glob("*.yaml"))
@@ -23,7 +30,9 @@ DRAFTS = (
     "medium-cluster-chaos-dot-wicked-pall",
     "medium-cluster-crit-malice-pressure-points",
     "medium-cluster-minion-life-rebirth",
+    "lathi-awakened-more-attack-spell-per-str",
 )
+LATHI = "lathi-awakened-more-attack-spell-per-str"
 # Cluster drafts: id -> (base, recipe enchant, trade option of "Added Small Passive Skills
 # grant", passive count). Trade options from pathofexile.com/api/trade/data/stats.
 CLUSTERS = {
@@ -116,7 +125,8 @@ def _decoded(recipe: Recipe) -> list[dict]:
         assert saved.kind == "search"
         body = decode_search_id(saved.search_id)
         assert body is not None, f"{recipe.id}: {url} is not a self-contained (H4sI) search id"
-        queries.append(body)
+        # A bare query (no "query"/"sort" wrapper) is run with the client's price-ascending sort.
+        queries.append(body if "query" in body else {"query": body, "sort": PRICE_SORT})
     return queries
 
 
@@ -127,12 +137,12 @@ def test_draft_trade_urls_decode(recipe_id: str) -> None:
     assert queries
     for body in queries:
         query = body["query"]
-        # Cluster drafts price instant-buyout listings only; the older drafts keep "online".
-        status = "securable" if recipe_id in CLUSTERS else "online"
+        # Cluster and Lathi drafts price instant-buyout listings only; older drafts keep "online".
+        status = "securable" if recipe_id in (*CLUSTERS, LATHI) else "online"
         assert query["status"] == {"option": status}
         assert body["sort"] == {"price": "asc"}
         assert query["type"]
-        assert query["stats"]
+        assert query.get("stats") or recipe_id == LATHI, "only the Lathi bases filter by influence"
 
 
 def test_flask_bases_exclude_corrupted_items() -> None:
@@ -242,4 +252,53 @@ def test_cluster_pair_and_miss_searches_are_exact(recipe_id: str) -> None:
     assert base_body["query"]["filters"]["misc_filters"]["filters"]["ilvl"] == {
         "min": lo,
         "max": hi,
+    }
+
+
+def _query(url: str) -> dict:
+    body = decode_search_id(parse_saved_url(url).search_id)
+    assert body is not None
+    return body
+
+
+def test_lathi_recipe_has_one_influenced_mod_per_base_then_awakens() -> None:
+    recipe = parse_recipe_file(REPO_RECIPES / f"{LATHI}.yaml")
+    assert {"awakener", "alt", "staff", "influence", "starter"} <= set(recipe.tags)
+    shaper_odds, elder_odds = (s.p_success for s in recipe.steps if s.p_success is not None)
+    expected = {
+        "Shaper": "WeaponSocketedAttacksDamageFinalTwoHandUber1",
+        "Elder": "SpellDamagePer10StrengthUber1",
+    }
+    for chance in (shaper_odds, elder_odds):
+        assert isinstance(chance, WeightsChance) and chance.method == "alt_aug"
+        assert (chance.base, chance.ilvl) == ("Lathi", 84)
+        assert chance.influences is not None and len(chance.influences) == 1
+        assert chance.target_mods == [expected[chance.influences[0]]]
+    assert {shaper_odds.influences[0], elder_odds.influences[0]} == {"Shaper", "Elder"}  # type: ignore[union-attr]
+    materials = [m for s in recipe.steps for m in s.materials]
+    traded = [m for m in materials if isinstance(m, TradeMaterial)]
+    assert [(m.label, m.qty) for m in traded] == [("Elder Lathi (ilvl 84+)", 1)]
+    names = {getattr(m, "name", None) for m in materials}
+    assert {"Awakener's Orb", "Orb of Alteration", "Orb of Augmentation"} <= names
+    finish = recipe.steps[-1]
+    assert finish.repeat_until is None and finish.p_success is None, "finishing is paid once"
+    assert len(recipe.outcomes) == 1 and recipe.outcomes[0].trade_url
+
+    def misc(url: str) -> dict:
+        return _query(url)["filters"]["misc_filters"]["filters"]
+
+    assert recipe.base.trade_url is not None
+    shaper, elder = misc(recipe.base.trade_url), misc(traded[0].trade_url)
+    assert (shaper["shaper_item"], shaper["elder_item"]) == (
+        {"option": "true"},
+        {"option": "false"},
+    )
+    assert (elder["elder_item"], elder["shaper_item"]) == ({"option": "true"}, {"option": "false"})
+    for filters in (shaper, elder):
+        assert filters["ilvl"] == {"min": 84} and filters["corrupted"] == {"option": "false"}
+    sale = _query(recipe.outcomes[0].trade_url)  # type: ignore[arg-type]
+    groups = {g["type"]: sorted(f["id"] for f in g["filters"]) for g in sale["stats"]}
+    assert groups == {
+        "and": ["explicit.stat_1073314277", "explicit.stat_1970781345"],
+        "not": ["explicit.effect_144941225"],
     }

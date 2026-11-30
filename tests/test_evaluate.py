@@ -26,6 +26,7 @@ from poe_craft_mcp.context import AppContext
 from poe_craft_mcp.engine.rank import rank
 from poe_craft_mcp.gamedata.loader import load_gamedata
 from poe_craft_mcp.recipes.loader import RecipeStore
+from poe_craft_mcp.recipes.models import Recipe
 from poe_craft_mcp.services import recipe_odds
 from poe_craft_mcp.services.evaluate import NO_SALE, Evaluation, evaluate_recipe
 from poe_craft_mcp.services.recipe_inputs import Pricer, TimeBudgetSpent, check_overrides
@@ -481,3 +482,106 @@ async def test_salvage_basetype_lookup_keeps_its_filters_in_any_case(
     vise = recipe.model_validate({**recipe.to_document(), "salvage": {"lookup": lookup}})
     ev = await evaluate_recipe(ctx, vise, Pricer(ctx), 0.05)
     assert by_name(ev)["salvage"].chaos == 92.4  # cheapest ilvl >= 82 row, as find_base picks
+
+
+# Fixture Lathi ilvl 85 with Shaper (see test_odds): prefixes 1000 + 250 (the Shaper target),
+# suffixes 500 + 1000. Alteration: one affix, or a prefix and a suffix.
+SHAPER_P = 0.5 * 250 / 2750 + 0.5 * (250 / 2750 + 1500 / 2750 * 250 / 1250)
+ELDER_URL = (
+    f"{TRADE}/trade/search/Settlers/{blob(json.dumps({'query': {'type': 'Lathi'}}).encode())}"
+)
+
+
+def _influenced(store: RecipeStore, influences: tuple[str, ...] = ("Shaper",)) -> Recipe:
+    recipe = store.get("regalia-weights")
+    assert recipe is not None
+    chance: dict[str, Any] = {
+        "p_source": "weights",
+        "method": "alt",
+        "target_mods": ["WeaponSocketedAttacksDamageFinalTwoHandUber1"],
+        "base": "Lathi",
+        "ilvl": 85,
+    }
+    if influences:
+        chance["influences"] = list(influences)
+    elder = {"source": "trade", "trade_url": ELDER_URL, "label": "Elder Lathi", "qty": 1}
+    steps = [
+        {**recipe.steps[0].model_dump(exclude_none=True), "p_success": chance},
+        {"action": "second base", "materials": [elder]},
+    ]
+    return recipe.model_validate({**recipe.to_document(), "steps": steps})
+
+
+async def test_weights_step_with_influences_gets_influenced_odds(
+    ctx: AppContext, api: NinjaApi, trade: TradeClient, store: RecipeStore, gamedata: None
+) -> None:
+    mock_trade(api)
+    ev = await evaluate_recipe(ctx, _influenced(store), Pricer(ctx), 0.05)
+    b = ev.breakdown
+    assert b is not None and b.complete and not ev.problems
+    assert b.steps[0].p_success == pytest.approx(SHAPER_P, abs=1e-8)
+    odds = ev.chances[0].report()
+    assert odds["influences"] == ["Shaper"] and odds["base"] == "Lathi"
+
+    plain = await evaluate_recipe(ctx, _influenced(store, ()), Pricer(ctx), 0.05)
+    assert plain.breakdown is None
+    assert "chance of 0" in plain.problems[0]
+
+
+async def test_trade_material_is_priced_from_instant_buyout_listings(
+    ctx: AppContext, api: NinjaApi, trade: TradeClient, store: RecipeStore, gamedata: None
+) -> None:
+    search, _ = mock_trade(api)
+    ev = await evaluate_recipe(ctx, _influenced(store), Pricer(ctx), 0.05)
+    b = ev.breakdown
+    assert b is not None and b.complete
+    elder = by_name(ev)["Elder Lathi"]
+    assert (elder.kind, elder.status, elder.chaos, elder.listing_count) == (
+        "material",
+        "ok",
+        5.0,
+        30,
+    )
+    assert elder.source["name"] == "pathofexile.com trade"
+    assert elder.source["instant_buyout"] is True and elder.age_seconds is not None
+    assert elder.report()["age_seconds"] is not None
+    assert b.c == pytest.approx(3.0 + 0.2118 / SHAPER_P + 5.0, rel=1e-7)
+    sent = [json.loads(call.request.content)["query"] for call in search.calls]
+    assert {"type": "Lathi", "status": {"option": "securable"}} in sent
+
+
+async def test_trade_material_override_skips_its_lookup(
+    ctx: AppContext, api: NinjaApi, trade: TradeClient, store: RecipeStore, gamedata: None
+) -> None:
+    search, _ = mock_trade(api)
+    pricer = Pricer(ctx, check_overrides({"Elder Lathi": 7}))
+    ev = await evaluate_recipe(ctx, _influenced(store), pricer, 0.05)
+    b = ev.breakdown
+    assert b is not None and b.complete
+    elder = by_name(ev)["Elder Lathi"]
+    assert (elder.status, elder.chaos, elder.source["name"]) == ("override", 7.0, "override")
+    assert b.c == pytest.approx(3.0 + 0.2118 / SHAPER_P + 7.0, rel=1e-7)
+    assert search.call_count == 1  # only the sale search
+    assert not any("matches no input" in w for w in ev.warnings)
+
+
+async def test_failed_trade_material_makes_the_evaluation_incomplete(
+    ctx: AppContext,
+    api: NinjaApi,
+    trade: TradeClient,
+    store: RecipeStore,
+    gamedata: None,
+    clock: FakeClock,
+) -> None:
+    mock_trade(api)
+    trade.limiter.paused_until = clock() + 90
+    ev = await evaluate_recipe(ctx, _influenced(store), Pricer(ctx), 0.05)
+    elder = by_name(ev)["Elder Lathi"]
+    assert elder.status == "error" and elder.chaos is None
+    assert elder.error is not None and elder.error.startswith("price unavailable")
+    assert ev.breakdown is not None and not ev.breakdown.complete
+    reasons = ev.incomplete_reasons()
+    assert any(
+        r.startswith("no price for material 'Elder Lathi': price unavailable") for r in reasons
+    )
+    assert any(w.startswith("material 'Elder Lathi': price unavailable") for w in ev.warnings)

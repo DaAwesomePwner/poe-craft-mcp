@@ -1,0 +1,123 @@
+# Starter recipe from a live market analysis (2026-11-29, Covens); odds from the RePoE 3.30.0.4.3 export. NOT verified in game.
+id: lathi-awakened-more-attack-spell-per-str
+name: Shaper/Elder Lathi, 20% more Attack Damage + Spell Damage per 10 Strength (two alt-aug bases, Awakener's Orb)
+tags: [awakener, alt, staff, influence, starter]
+status: unverified
+verified_patch: null
+sources:
+  # Base: a Shaper Lathi, item level 84+, not corrupted or mirrored, instant buyout.
+  - "https://www.pathofexile.com/trade/search/Covens/H4sIAAAAAAAAA22NMQ7DMAhF78KcsUOVM-QOEXWIgoRrC3ClKMrd47pLKpkJ3oPPAeboxWA8IGXn9IYRjEJRfAnBOYDvmSqb0DeGAVYWJ237kS3Mt_nW2oaZdGan-JfsWlooydLTK4o1z_KR34uKn49KQlIt2WnpH0RWTdq337oArqz4d-gAAAA"
+  # Second base: an Elder Lathi, item level 84+, not corrupted or mirrored, instant buyout.
+  - "https://www.pathofexile.com/trade/search/Covens/H4sIAAAAAAAAA22NQQrDMAwE_6Jzjj2UvCF_CKqjEIFcG0kuhJC_x3UvKVgnaXa1e4A5ejEYD0jZOb1hBKNQFF9CcA7ge6bKJvSNYYCVxUmbP7KF-XbfVpKFdGan-BfsWlqmbZh7-opizcDykV9Fxc9HJSGpluy09B8iqybtq9-5APclpTDoAAAA"
+  # Sale: a Lathi with both prefixes and without Endurance Charge on Melee Stun, instant buyout.
+  - "https://www.pathofexile.com/trade/search/Covens/H4sIAAAAAAAAA32PUQqDMBBE77LfUoxGUj1Db1BE0pjQQGpCskJL8O5NbAsK0v3beTMDEyEgxzlAF8E61HaCDoIUs-c3I2EpAF9OJu3C8a6hWO3JfY0_wKcxyUoblP4D9Jhk-XRGC42nHBhIy0p2JjVtUuWxo2R1TWjFGCx99nzrJ4t_66VSUqQ4pS0lVdXkdL8JRHjoIIbNv0PeWy_H3XrFTViXC-v97PAY53sDQGeWRz0BAAA"
+requires: []
+budget_div: 10
+base:
+  # Shaper Lathi, item level 84+, not corrupted or mirrored, any rarity (instant buyout only).
+  trade_url: "https://www.pathofexile.com/trade/search/Covens/H4sIAAAAAAAAA22NMQ7DMAhF78KcsUOVM-QOEXWIgoRrC3ClKMrd47pLKpkJ3oPPAeboxWA8IGXn9IYRjEJRfAnBOYDvmSqb0DeGAVYWJ237kS3Mt_nW2oaZdGan-JfsWlooydLTK4o1z_KR34uKn49KQlIt2WnpH0RWTdq337oArqz4d-gAAAA"
+steps:
+  - action: make_shaper_magic
+    materials:
+      # Scour a rare or magic listing to white, then make it magic (both cost well under 1 c).
+      - { source: ninja, category: Currency, name: "Orb of Scouring", qty: 1 }
+      - { source: ninja, category: Currency, name: "Orb of Transmutation", qty: 1 }
+  - action: alt_aug_shaper
+    materials:
+      - { source: ninja, category: Currency, name: "Orb of Alteration", qty: 1 }
+      # Augmentations per cycle = 90.7918 / 366.08 (mod_odds alt_aug expected_materials).
+      - { source: ninja, category: Currency, name: "Orb of Augmentation", qty: 0.248 }
+    repeat_until: "the magic Shaper Lathi has Socketed Skills deal 20% more Attack Damage and no other influenced mod"
+    p_success:
+      p_source: weights
+      method: alt_aug
+      target_mods: ["WeaponSocketedAttacksDamageFinalTwoHandUber1"]
+      base: "Lathi"
+      ilvl: 84
+      influences: [Shaper]
+  - action: make_elder_magic
+    materials:
+      # Elder Lathi, item level 84+, not corrupted or mirrored, any rarity (instant buyout only).
+      - source: trade
+        label: "Elder Lathi (ilvl 84+)"
+        qty: 1
+        trade_url: "https://www.pathofexile.com/trade/search/Covens/H4sIAAAAAAAAA22NQQrDMAwE_6Jzjj2UvCF_CKqjEIFcG0kuhJC_x3UvKVgnaXa1e4A5ejEYD0jZOb1hBKNQFF9CcA7ge6bKJvSNYYCVxUmbP7KF-XbfVpKFdGan-BfsWlqmbZh7-opizcDykV9Fxc9HJSGpluy09B8iqybtq9-5APclpTDoAAAA"
+      - { source: ninja, category: Currency, name: "Orb of Scouring", qty: 1 }
+      - { source: ninja, category: Currency, name: "Orb of Transmutation", qty: 1 }
+  - action: alt_aug_elder
+    materials:
+      - { source: ninja, category: Currency, name: "Orb of Alteration", qty: 1 }
+      # Augmentations per cycle = 56.958 / 223.175 (mod_odds alt_aug expected_materials).
+      - { source: ninja, category: Currency, name: "Orb of Augmentation", qty: 0.2552 }
+    repeat_until: "the magic Elder Lathi has 1% increased Spell Damage per 10 Strength and no other influenced mod"
+    p_success:
+      p_source: weights
+      method: alt_aug
+      target_mods: ["SpellDamagePer10StrengthUber1"]
+      base: "Lathi"
+      ilvl: 84
+      influences: [Elder]
+  - action: awaken
+    materials:
+      - { source: ninja, category: Currency, name: "Awakener's Orb", qty: 1 }
+  - action: bench_finish
+    materials:
+      # Prefixes Cannot Be Changed (4 Divine + 1 Sacred), Orb of Scouring for the suffixes,
+      # Can have up to 3 Crafted Modifiers (2 Divine), (16-20)% increased Attack Speed
+      # (4 Exalted), +(20-24) to Strength and Intelligence / (21-25)% increased Critical
+      # Strike Chance (4 Exalted). Bench costs from the 3.30 crafting bench data.
+      - { source: ninja, category: Currency, name: "Divine Orb", qty: 6 }
+      - { source: ninja, category: Currency, name: "Sacred Orb", qty: 1 }
+      - { source: ninja, category: Currency, name: "Orb of Scouring", qty: 1 }
+      - { source: ninja, category: Currency, name: "Exalted Orb", qty: 8 }
+outcomes:
+  - name: "Lathi with 20% more Attack Damage + Spell Damage per 10 Strength"
+    probability: 1
+    # Lathi, not corrupted or mirrored, with both prefixes and NOT Supported by Endurance
+    # Charge on Melee Stun (so three-prefix items do not set the price), instant buyout.
+    trade_url: "https://www.pathofexile.com/trade/search/Covens/H4sIAAAAAAAAA32PUQqDMBBE77LfUoxGUj1Db1BE0pjQQGpCskJL8O5NbAsK0v3beTMDEyEgxzlAF8E61HaCDoIUs-c3I2EpAF9OJu3C8a6hWO3JfY0_wKcxyUoblP4D9Jhk-XRGC42nHBhIy0p2JjVtUuWxo2R1TWjFGCx99nzrJ4t_66VSUqQ4pS0lVdXkdL8JRHjoIIbNv0PeWy_H3XrFTViXC-v97PAY53sDQGeWRz0BAAA"
+salvage:
+  # Not used: both alt-aug steps repeat until their mod appears and the Awakener's Orb keeps
+  # one influenced mod from each item, so there is no failed attempt.
+  fixed_chaos: 0
+minutes: 45
+notes: >-
+  Unverified: drafted from a live market analysis on 2026-11-29 (Covens); prices there were
+  listing asks, not sales. Check every step in game before relying on it. What you make: a rare
+  Shaper/Elder Lathi with two influenced prefixes, "Socketed Skills deal 20% more Attack Damage"
+  (Shaper, mod WeaponSocketedAttacksDamageFinalTwoHandUber1, needs item level 83+) and "1%
+  increased Spell Damage per 10 Strength" (Elder, mod SpellDamagePer10StrengthUber1). How it
+  works: an Awakener's Orb destroys one influenced item and puts a random influenced mod from
+  each of the two items on the other, which becomes rare with both influences. So each magic base
+  must hold exactly one influenced mod, the one you want. Steps. (1) Buy a Shaper Lathi of item
+  level 84+ (the base search); if it is rare or magic, use an Orb of Scouring to make it white,
+  then an Orb of Transmutation to make it magic. (2) Alteration and Augmentation cycle on it until
+  the 20% more Attack Damage prefix appears (a lone suffix gets an Augmentation). If it comes with
+  a second influenced mod (a Shaper suffix), alterate again. (3) Buy an Elder Lathi of item level
+  84+ (a trade material priced from its own search, because poe.ninja has no reliable Elder
+  Lathi row) and make it magic the same way. (4) Alteration and Augmentation on it until the
+  Spell Damage per 10 Strength prefix appears, again with no other influenced mod. (5) Use the
+  Awakener's Orb (one Lathi on the other): the result is a rare Shaper/Elder Lathi with both
+  prefixes. (6) Optional finishing on the crafting bench: Prefixes Cannot Be Changed (4 Divine
+  Orb + 1 Sacred Orb), an Orb of Scouring to clear the suffixes, Can have up to 3 Crafted
+  Modifiers (2 Divine), then (16-20)% increased Attack Speed (4 Exalted) and +(20-24) to
+  Strength and Intelligence / (21-25)% increased Critical Strike Chance (4 Exalted). The
+  finishing is costed as one step; the sale search does not require it, so skipping it saves
+  about 6 divines but may sell for less. How the odds are derived: mod_odds alt_aug on Lathi at
+  item level 84 with the base's influence tag (staff_shaper or staff_elder) added: 0.00273 per
+  cycle for the Shaper prefix (about 366 Alterations and 91 Augmentations) and 0.00448 for the
+  Elder prefix (about 223 Alterations and 57 Augmentations); item level 86 is almost the same
+  (0.00270 and 0.00442). The odds count every hit, including the ones that also carry an
+  influenced suffix, which you must alterate again: influenced mods are 12.8% (Shaper) and 15.6%
+  (Elder) of the suffix pool and most hits come with a suffix, so roughly one hit in ten is not
+  usable and the real Alteration counts are roughly 10% higher than modelled. Not modelled: a
+  small chance that the awakened item also rolls the Endurance Charge on Melee
+  Stun, worth about 240-300 divines with all three prefixes (upside; the sale search excludes
+  it). Pricing: every search (both bases and the sale) asks for instant-buyout listings only;
+  the base searches take any rarity, hence the Scouring. Liquidity is thin (about 18 sale
+  listings at 21-37 divine asks), so make one or two at a time and re-check the sale price
+  before each. Minutes (estimate): about 590 Alterations and 150 Augmentations at about 3 s each
+  (37 min), plus buying two bases, the Awakener's Orb, the bench crafts and listing (8 min).
+  Verify in game: the two mods' names, item levels and that each is an influenced prefix on a
+  Lathi; that the Awakener's Orb keeps both; the bench costs; and that the sale search shows
+  staves like yours.

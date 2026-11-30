@@ -18,7 +18,7 @@ from poe_craft_mcp.recipes.loader import (
     resolve_recipes_dir,
     schema_problems,
 )
-from poe_craft_mcp.recipes.models import Recipe, parse_version
+from poe_craft_mcp.recipes.models import Recipe, TradeMaterial, WeightsChance, parse_version
 
 RECIPE_FIXTURES = Path(__file__).resolve().parent / "fixtures" / "recipes"
 REPO_RECIPES = Path(__file__).resolve().parents[1] / "recipes"
@@ -242,6 +242,19 @@ def _material(**fields: Any) -> dict[str, Any]:
     return {"source": "ninja", "category": "C", "qty": 1, **fields}
 
 
+TRADE_URL = "https://www.pathofexile.com/trade/search/Test/elder"
+
+
+def _trade_material(**fields: Any) -> dict[str, Any]:
+    material = {"source": "trade", "trade_url": TRADE_URL, "label": "Elder Lathi", "qty": 1}
+    return {k: v for k, v in {**material, **fields}.items() if v is not None}
+
+
+def _weights_step(**fields: Any) -> dict[str, Any]:
+    chance = {"p_source": "weights", "method": "alt", "target_mods": ["M"], **fields}
+    return {"action": "a", "repeat_until": "M", "p_success": chance}
+
+
 REJECTED_BY_BOTH: dict[str, dict[str, Any]] = {
     "outcome with two values": {
         "outcomes": [{"name": "x", "probability": 1, "fixed_chaos": 0, "use_salvage": True}]
@@ -284,6 +297,15 @@ REJECTED_BY_BOTH: dict[str, dict[str, Any]] = {
     },
     "empty tag": {"tags": [""]},
     "repeat without chance": {"steps": [{"action": "a", "repeat_until": "done"}]},
+    "three influences": {"steps": [_weights_step(influences=["Shaper", "Elder", "Hunter"])]},
+    "empty influences": {"steps": [_weights_step(influences=[])]},
+    "trade material without label": {
+        "steps": [{"action": "a", "materials": [_trade_material(label=None)]}]
+    },
+    "trade material without url": {
+        "steps": [{"action": "a", "materials": [_trade_material(trade_url=None)]}]
+    },
+    "trade material qty zero": {"steps": [{"action": "a", "materials": [_trade_material(qty=0)]}]},
 }
 
 
@@ -386,3 +408,34 @@ def test_to_document_round_trips_through_yaml(tmp_path: Path) -> None:
         path.write_text(yaml.safe_dump(document, sort_keys=False), encoding="utf-8")
         assert schema_problems(yaml.safe_load(path.read_text(encoding="utf-8"))) == []
         assert parse_recipe_file(path) == original
+
+
+def test_weights_influences_are_validated_like_mod_odds() -> None:
+    data = mutated(steps=[_weights_step(influences=[" shaper", "ELDER"])])
+    assert schema_problems(data) == []
+    chance = Recipe.model_validate(data).steps[0].p_success
+    assert isinstance(chance, WeightsChance) and chance.influences == ["Shaper", "Elder"]
+    for bad, message in ((["Exarch"], "unknown influence 'Exarch'"), (["Elder", "elder"], "twice")):
+        data = mutated(steps=[_weights_step(influences=bad)])
+        assert schema_problems(data) == []  # names are checked by the model, case-insensitively
+        with pytest.raises(ValidationError, match=message):
+            Recipe.model_validate(data)
+
+
+def test_trade_material_loads_and_its_url_is_a_recipe_trade_url(tmp_path: Path) -> None:
+    data = mutated(steps=[{"action": "a", "materials": [_trade_material(qty=2)]}])
+    assert schema_problems(data) == []
+    recipe = Recipe.model_validate(data)
+    material = recipe.steps[0].materials[0]
+    assert isinstance(material, TradeMaterial) and (material.label, material.qty) == (
+        "Elder Lathi",
+        2,
+    )
+    assert TRADE_URL in recipe.trade_urls()
+    path = tmp_path / "trade-material.yaml"
+    path.write_text(yaml.safe_dump(recipe.to_document()), encoding="utf-8")
+    assert parse_recipe_file(path) == recipe
+    placeholder = mutated(
+        steps=[{"action": "a", "materials": [_trade_material(trade_url="https://x/<id>")]}]
+    )
+    assert any("placeholders" in w for w in Recipe.model_validate(placeholder).warnings())
